@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:17
+    env_file: ./backend/.env
+    ports:
+      - "5432:5432" # "host:container" -- publish it so the venv's Django can reach it
+    volumes:
+      # Permanent storage outside the container;
+      # Without it the DB when container restarsts
+      - pgdata:/var/lib/postgresql/data
+
+    # probe the DB until it answers -- "Up" only means the process started
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"] # exits 0 once Postgres accepts connections
+      interval: 5s # how often to run the test
+      timeout: 3s # how long one run may take before it counts as failed
+      retries: 5 # consecutive failures before "starting" becomes "unhealthy"
+
+volumes:
+  pgdata: # declares the named volume used above
