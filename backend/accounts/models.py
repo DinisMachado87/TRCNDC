@@ -1,3 +1,30 @@
+from django.contrib.auth.models import User
 from django.db import models
 
-# Create your models here.
+
+class Profile(models.Model):
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name="profile",
+    )
+    display_name = models.CharField(max_length=150, blank=True)
+
+    def __str__(self):
+        return f"{self.user.username}'s profile"
+
+
+class Settings(models.Model):
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name="settings",
+    )
+    timezone = models.CharField(max_length=64, default="UTC")
+
+    class Meta:
+        # Django would pluralize this as "Settingss" in the admin.
+        verbose_name_plural = "settings"
+
+    def __str__(self):
+        return f"{self.user.username}'s settings"
