@@ -16,5 +16,26 @@ services:
       timeout: 3s # how long one run may take before it counts as failed
       retries: 5 # consecutive failures before "starting" becomes "unhealthy"
 
+  vault:
+    image: hashicorp/vault:1.18
+    cap_add: [IPC_LOCK] # lets Vault mlock its memory so secrets never swap to disk
+    command: server -dev -dev-tls -dev-tls-cert-dir=/vault/certs -dev-tls-san vault
+    environment:
+      # server
+      VAULT_DEV_ROOT_TOKEN_ID: ${VAULT_TOKEN} 
+      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200
+      # client
+      VAULT_ADDR: https://127.0.0.1:8200 
+      VAULT_CACERT: /vault/certs/vault-ca.pem 
+    ports:
+      - "8200:8200" # published so the host venv's Django reaches it too
+    volumes:
+      - ./vault/certs:/vault/certs # cert + key + CA land here, readable from the host
+    healthcheck:
+      test: ["CMD", "vault", "status"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
 volumes:
   pgdata: # declares the named volume used above
