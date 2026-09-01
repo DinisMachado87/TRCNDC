@@ -4,21 +4,22 @@ import { AuthProvider } from "./context/AuthContext";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Home from "./pages/Home";
+import ProtectedRoute from "./components/ProtectedRoute";
+import PublicRoute from "./components/PublicRoute";
 
 export default function App() {
 	return (
 		<AuthProvider>
 			<BrowserRouter>
 				<Routes>
-					<Route
-						path="/login"
-						element={<Login />} />
-					<Route
-						path="/register"
-						element={<Register />} />
-					<Route
-						path="/"
-						element={<Home />} />
+					<Route element={<PublicRoute />}>
+						<Route path="/login" element={<Login />} />
+						<Route path="/register" element={<Register />} />
+					</Route>
+					<Route element={<ProtectedRoute />}>
+						<Route path="/" element={<Home />} />
+						{/* every future screen goes here */}
+					</Route>
 				</Routes>
 			</BrowserRouter>
 		</AuthProvider>
