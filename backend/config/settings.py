@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 import os
+from datetime import timedelta
 from pathlib import Path
 
 import hvac
@@ -48,6 +49,11 @@ DEBUG = "DEBUG" in os.environ
 
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "*").split(",")
 
+# Trust nginx's X-Forwarded-Proto header when deciding whether the request was secure.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+# Django 4+ compares Origin against this list on unsafe methods, for session-authenticated views.
+CSRF_TRUSTED_ORIGINS = ["https://localhost"]
+
 
 # Application definition
 
@@ -59,6 +65,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "rest_framework_simplejwt.token_blacklist",
     "accounts",
 ]
 
@@ -148,4 +155,23 @@ STATIC_URL = "static/"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-REST_FRAMEWORK = {}  # empty means DRF built-in defaults
+REST_FRAMEWORK = {
+    # Which classes try to identify the caller. Each returns a user or None.
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+    ],
+    # Deny by default: every view requires a logged-in user unless it opts out.
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+}
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),  # short: it is exposed to JS
+    "REFRESH_TOKEN_LIFETIME": timedelta(
+        days=7
+    ),  # long: it is httpOnly, and rotated below
+    "ROTATE_REFRESH_TOKENS": True,  # every refresh issues a NEW refresh token
+    "BLACKLIST_AFTER_ROTATION": True,  # ...and invalidates the one just used
+    "AUTH_HEADER_TYPES": ("Bearer",),  # expects "Authorization: Bearer <token>"
+}

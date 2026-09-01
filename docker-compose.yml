@@ -37,5 +37,68 @@ services:
       timeout: 3s
       retries: 5
 
+  vault-seed:
+    image: hashicorp/vault:1.18                   # reuse: has the vault CLI
+    entrypoint: ["sh", "/seed/seed-vault.sh"]     # override server entrypoint; runs once, exits
+    environment:
+      VAULT_ADDR: https://vault:8200
+      VAULT_CACERT: /vault/certs/vault-ca.pem
+      VAULT_TOKEN: ${VAULT_TOKEN}
+    volumes:
+      - ./scripts:/seed:ro
+      - ./secrets:/secrets                        # rw: mints vault-seed.env on first run
+      - ./vault/certs:/vault/certs:ro
+    depends_on:
+      vault:
+        condition: service_healthy
+    restart: "no"                                 # one-shot; exit 0 is success, not a crash
+
+  backend:
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      # LITERALS, overriding the localhost forms in .env. Those are correct for the
+      # host venv and wrong from inside a container, where "localhost" is this container.
+      DB_HOST: db                                 # compose's DNS resolves service names
+      VAULT_ADDR: https://vault:8200
+      VAULT_CACERT: /vault/certs/vault-ca.pem     # absolute; .env's ../vault/... is relative to backend/
+    volumes:
+      - ./backend:/app                            # source from the host, so edits take effect live
+      - ./vault/certs:/vault/certs:ro             # the CA Vault generated; :ro, nothing here writes it
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health/').status==200 else 1)\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 20s                           # migrations run before gunicorn binds
+    depends_on:
+      db:
+        condition: service_healthy
+      vault-seed:
+        condition: service_completed_successfully   # was: vault / service_healthy
+
+  frontend:
+    build: ./frontend
+    volumes:
+      - ./frontend:/app                           # source from the host
+      - /app/node_modules                         # anonymous volume -- MUST come after the bind mount
+
+  nginx:
+    image: owasp/modsecurity-crs:nginx
+    environment:
+      SSL_PORT: "8443"
+      MODSEC_RULE_ENGINE: DetectionOnly           # evaluate and log, block nothing, in phase 0
+    ports:
+      - "443:8443"
+      - "80:80"                                   # only to redirect
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/templates/conf.d/default.conf.template:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_started
+
 volumes:
   pgdata: # declares the named volume used above
