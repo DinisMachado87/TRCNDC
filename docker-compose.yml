@@ -53,6 +53,14 @@ services:
         condition: service_healthy
     restart: "no"                                 # one-shot; exit 0 is success, not a crash
 
+  cert-init:
+    image: alpine/openssl                         # default entrypoint is the openssl binary itself
+    entrypoint: ["sh", "/gen/generate-certificates.sh"]
+    volumes:
+      - ./scripts:/gen:ro
+      - ./nginx/certs:/certs                      # rw: the script writes the pair here
+    restart: "no"                                 # one-shot; exit 0 is success, not a crash
+
   backend:
     build: ./backend
     env_file: ./backend/.env
@@ -90,7 +98,7 @@ services:
       MODSEC_RULE_ENGINE: DetectionOnly           # evaluate and log, block nothing, in phase 0
     ports:
       - "443:8443"
-      - "80:80"                                   # only to redirect
+      - "80:8080"                                 # only to redirect; 8080 is the image's PORT default, matching nginx.conf
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/templates/conf.d/default.conf.template:ro
       - ./nginx/certs:/etc/nginx/certs:ro
@@ -99,6 +107,8 @@ services:
         condition: service_healthy
       frontend:
         condition: service_started
+      cert-init:
+        condition: service_completed_successfully
 
 volumes:
   pgdata: # declares the named volume used above

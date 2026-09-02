@@ -1,68 +1,101 @@
-# Working on this project
+## Working on this project
 
-Read this before your first commit. It is short on purpose.
+Quick guide for building features here. The environment is done — your job is features.
+If you wonder why something is built the way it is, ask rather than guess.
 
-The environment is built and running. Your job is features. This page says which parts you can
-change freely, which parts other people depend on, and where new code goes.
-
+# INDEX
+  - **Quick start** — install Docker, clone, run                                        
+  - **React side** — who's logged in, new pages, calling the API                        
+  - **Django side** — creating an app, request.user, migrations                         
+  - **Differs from tutorials** — things not to "fix"                                    
+  - **Git rules** — branches, what never gets committed 
+  - **about the environment**
 ---
 
-## Getting it running
+# Quick start
 
-You need Docker and the `compose` plugin. Nothing else — no Python, no Node, no Postgres on your
-machine. Everything runs in containers.
+You need Docker with the `compose` plugin. Nothing else — no Python, no Node, no Postgres, Docker will run those in containers.
+
+## 1. No Docker yet? (Debian/Ubuntu)
+You can verify if it is installed with 
+```bash
+docker compose version
+```
+
+To install:
+```bash
+curl -fsSL https://get.docker.com | sh     # Docker's official install script, sets up the apt repo
+sudo usermod -aG docker $USER              # let the user run docker without sudo
+newgrp docker                              # to pick up the group in your current shell
+```
+
+
+
+## 2. Clone and set up 
+(if already cloned and set up skip to running during development)
 
 ```bash
 git clone <repo> && cd transcendence
 
-cp backend/.env.example backend/.env    # fill every <password> placeholder
-cp .env.example .env                    # VAULT_TOKEN, one line
-
-mkdir -p nginx/certs                    # generate your own TLS certificate, once
-openssl req -x509 -newkey rsa:2048 -nodes -days 365 \
-    -keyout nginx/certs/localhost.key \
-    -out nginx/certs/localhost.crt \
-    -subj "/CN=localhost"
-
-docker compose up                       # builds and starts everything
-bash scripts/seed-vault.sh              # in a second terminal, once the stack is up
+cp backend/.env.example backend/.env    # copy .env backend template 
+cp .env.example .env                    # copy .env root template 
 ```
 
-Then open **https://localhost**. Chrome shows a certificate warning — click through it. The
-certificate is self-signed, which is expected; the encryption is real, only the "who vouches for
-this site" part is missing.
-
-**`docker compose down` erases Vault's contents.** Re-run the seed script after every one, or the
-backend will not start. That is dev-mode Vault working as designed, not a bug.
-
-Neither `.env` is ever committed. Check before you push:
+Open both `.env` files and replace every `<password>` placeholder (and `VAULT_TOKEN`) with
+values you invent — long and random, but nothing to memorize. They are local to your
+machine and never committed; already in the gitignore.
 
 ```bash
-git check-ignore -v backend/.env .env nginx/certs/localhost.key
+docker compose up                       # builds, generates the TLS cert, seeds Vault, migrates the DB, serves. Everything.
 ```
+
+Open **https://localhost**. Chrome warns about the certificate — click through. It is
+self-signed (nobody vouches for it), but the encryption is real. Expected in dev.
+
+
+### Running during development
+
+Did you just `git pull`?
+```bash
+docker compose up --build               # the pull may have changed dependencies; cached,
+```
+
+Otherwise:
+```bash
+docker compose up                       # start the stack as it was
+```
+
+Stop with Ctrl+C, or `docker compose down` from another terminal. Your own code edits need
+neither — they apply on save.
 
 ### When it does not start
 
 | Symptom | Cause |
 |---|---|
-| `permission denied` on the docker socket | you are not in the `docker` group — add yourself, then log out and back in |
+| `permission denied` on the docker socket | you are not in the `docker` group — add yourself, log out and back in |
+| still `permission denied` after a new terminal | `newgrp docker` fixes the current shell. New terminals inherit the desktop session's groups, so only a full logout (or reboot) fixes all of them |
 | `port 5432 already allocated` | a Postgres installed on your machine is running. Stop and disable it |
-| backend restarts in a loop, `hvac ... InvalidPath` | Vault is empty. Run the seed script |
-| `password authentication failed` | you edited `POSTGRES_*` after the volume existed. `docker compose down -v` and up again |
+| backend restarts in a loop, `hvac ... InvalidPath` | `docker compose logs vault-seed`, then `docker compose up vault-seed` |
+| `password authentication failed` | you edited `POSTGRES_*` after the volume existed. `docker compose down -v`, up again |
 | `ERR_SSL_PROTOCOL_ERROR` | you typed `http://localhost:443`. Use `https://localhost` |
 
-Ask before spending more than twenty minutes on any of these. They are environment problems, not
-your problems, and they are faster to fix over a screen share.
+Any issues or questions just ask.
 
 ---
+# what exists, how to use it
+(for django scroll down)
+## React side :
 
-## Frozen — other people's code depends on this
+Your code goes in `frontend/src/`. Edit → save → the browser updates itself.
 
-Changing anything here breaks work that is already written. If you need one of these changed,
-say so and we change it together.
+**Who is logged in.** One hook, anywhere:
+```ts
+import { useAuth } from "../context/AuthContext";
 
-**The `/me` response.** Every screen reads it.
+const { user, login, logout, loading } = useAuth();
+```
 
+- `user` is `null` when logged out, otherwise:
 ```json
 {
   "id": 1,
@@ -74,116 +107,132 @@ say so and we change it together.
 }
 ```
 
-It may **gain** keys — `settings` grows fields in phase 2. It will not lose or rename them. So
-never write code that assumes this list is complete: read the keys you need and ignore the rest.
+- **Always handle `loading`** (render nothing or a spinner while `true`) — it is the moment
+  the app is still finding out who you are. Skip it and every page load bounces logged-in
+  users to `/login`.
 
-**`AuthContext`**, from `src/context/AuthContext.tsx`:
+**Login protected pages** 
+- A page = something with a URL → `src/pages/`, mounted in `App.tsx` inside
+`<ProtectedRoute>` (logged-in only, the default) or `<PublicRoute>` (login/register style).
+- A component = mounted by other components → `src/components/`. If inside a `<ProtectedRoute>` page will be protected.
 
+**Calling the API.** Always the shared client, always a relative path:
 ```ts
-const { user, login, logout, loading } = useAuth();
+import { client } from "../api/client";       // yes
+const { data } = await client.get("/tasks/"); // relative: "/tasks/", never a full URL
+
+import axios from "axios";                    // NO -- bypasses auth entirely
 ```
 
-`user` is `null` when logged out. `loading` is `true` while the app is still working out which of
-the two you are — **always** handle it, or you will redirect a logged-in user to the login page on
-every page load.
+(`client` attaches the user's token, refreshes it when it expires, and retries. Bare `axios` seems
+to work — until the first token expiry, ~15 minutes in.)
 
-**The route wrappers.** `<ProtectedRoute>` bounces anyone without a `user` to `/login`.
-`<PublicRoute>` bounces anyone *with* one away from `/login` and `/register`. New screens go
-inside `<ProtectedRoute>` unless they are meant to be public.
+**The wiring behind all this** is `<AuthProvider>` wrapping the whole app in `App.tsx` —
+that's what lets any component call `useAuth()`. It lives in these files; 
+*please don't change these pages without checking with Dinis*:
+- `src/context/AuthContext.tsx` 
+- `src/components/ProtectedRoute.tsx` 
+- `src/components/PublicRoute.tsx` 
+- `src/api/client.ts`
 
-**`baseURL: "/api"`, and one origin.** The app and the API are both served from
-`https://localhost`. There is no CORS in this project and there is no API URL to configure. If you
-ever find yourself reading about `Access-Control-Allow-Origin`, something is talking to Django
-directly instead of going through nginx — come and ask.
+---
 
-**Always call the API through the shared client:**
+## Django side
 
-```ts
-import { client } from "../api/client";     // yes
-import axios from "axios";                  // no -- bypasses auth entirely
+Two django apps exist in `backend/` already:
+
+- `config/` — the project main app: `settings.py`, root URLs. Probably not to change except the urls folder.
+*please do not change the settings.py except adding INSTALLED_APS since it is all rigged with the environment and conteinerization*
+
+- `accounts/` — the auth app: register/login/logout/me endpoints, `Profile` and `Settings`
+  models.
+
+*Important*
+### Manage.py commands
+
+Because we are running the frontend, backend and database conteinerized what normally would be 
+```bash
+python manage.py startapp tasks
+```
+needs now to be:
+```bash
+docker compose exec backend python manage.py startapp <appname> 
+```
+A sugestion is to save a bash alias running in your terminal ~/.bashrc (config file):
+```bash
+echo "alias dj='docker compose exec backend'" >> ~/.bashrc && source ~/.bashrc 
+```
+So that you can then use:
+```bash
+dj python manage.py startapp <appname>
+# or any other django command precedded by dj
 ```
 
-`client` attaches your access token, sends cookies, and silently refreshes an expired token and
-retries. Bare `axios` does none of that, and it will appear to work right up until a token
-expires.
 
----
+**The logged-in user is `request.user`.** Auth is already handled before your view runs;
+every endpoint requires login unless you explicitly opt out. Filter your queries by it —
+`Task.objects.filter(user=request.user)` — or users see each other's data.
 
-## Yours — change freely, no discussion needed
+**Migrations collide between people.** Rules:
 
-- new Django apps, and everything inside them: models, serializers, views, urls, migrations
-- new pages in `src/pages/` and new components in `src/components/`
-- new modules in `src/api/` for your own endpoints
-- anything under your own router registration
-
-**Where a new thing goes.** A **page** is something the router mounts and that roughly matches a
-URL — it lives in `src/pages/`. A **component** is mounted by other components and lives in
-`src/components/`. If two pages need it, it is a component.
-
----
-
-## Ask first
-
-Not because they are precious, but because a change here breaks everyone at once and is hard to
-notice locally:
-
-- `docker-compose.yml`, `nginx/`
-- `backend/config/settings.py`
-- `backend/accounts/` — the auth app
-- `src/api/client.ts`, `src/context/AuthContext.tsx`
-
----
-
-## Two people, one database
-
-**Migrations collide.** If we both run `makemigrations` on the same day, we get two files both
-claiming to follow `0003`, and Django refuses to apply them.
-
-- only generate migrations for **your own app**
+- `makemigrations` only for **the app you are changing**
 - commit the migration file together with the model change, never separately
-- `git pull` before `makemigrations`, always
-- if you get `Conflicting migrations detected`, stop and ask — do not delete migration files
+- `git pull` before `makemigrations`, always and check there are no conflicts before pushing
 
-**Branches.** One branch per feature, named `feature/<what>`. Never commit to `main` directly.
-Open a pull request and have it looked at before merging; on a four-person project the review is
-also how everyone learns what changed.
 
-**Never commit:** `.env`, `nginx/certs/`, `.venv/`, `node_modules/`, `secrets/`. They are
-gitignored — check with `git check-ignore -v <path>` if unsure. A key committed once stays in the
-history even after you delete it in a later commit.
+**Don't install New Python packages:** add it instead to `backend/requirements.txt`, then
+  `docker compose up --build backend`.
 
 ---
 
-## What is still coming from me
+## Where this setup differs from tutorials
 
-I keep working on auth while you build features. These will land and **none of them requires you
-to change anything**:
+Tutorials will tell you to do things that are already done here differently, because of subject requirements.
+*Trust this list over the tutorial*:
 
-- **Two-factor authentication.** Logging in gains a second step for users who enable it, so
-  `/api/auth/login` starts sometimes answering `{"status": "2fa_required", ...}` instead of
-  `{"status": "authenticated", ...}`. This is why `login()` returns the outcome object and why
-  `Login.tsx` uses a `switch` — the new case is added there, and nowhere else. If you see that
-  response, nothing is broken.
-- **"Log in with 42".** A new button and two new routes. Nothing existing moves.
-- **API keys and rate limiting.** A second way to authenticate, for scripts. The browser path is
-  untouched. You may start seeing `429 Too Many Requests` if you hammer an endpoint in a loop —
-  that is the throttle, and it is meant to be there.
-
-The rule behind all three: the response *grows*, it never *reshapes*. Read the keys you need, tolerate
-the ones you do not recognise, and your code survives all of it.
+- **`SECRET_KEY` is not in `settings.py`.** It comes from Vault at startup. Never paste one
+  in, never "fix" the missing line — that line missing IS the setup working.
+- **The database is Postgres in a container**, not `db.sqlite3`. Skip every tutorial step
+  about sqlite files.
+- **Never run `runserver`.** The backend is already running and reloads on save.
+- **No CORS, ever.** Tutorials teach `django-cors-headers` and `Access-Control-Allow-Origin`;
+  here everything is one origin behind nginx and none of that applies. If you seem to need
+  it, something is calling Django directly — tell Dinis.
+- **Login is already built** — JWT + secure cookie, wired end to end. Tutorials' auth and
+  session chapters don't apply; on the frontend use `useAuth()`, on the backend use
+  `request.user`.
+  **New npm package:** `docker compose exec frontend npm install <pkg>`.
+- **`docker compose down` wipes Vault's secrets — that's fine.** The next `up` reseeds
+  automatically. Not a bug.
 
 ---
 
-## Where the rest is written down
+## Git
 
-There is no `docs/` folder in this repository. The design notes, the data model and the build
-manual are working documents that live outside it.
+- **Never commit:** 
+`.env`
+`nginx/certs/`
+`secrets/`
+`node_modules/`
+`.venv/`
+All already gitignored when you clone. A key committed once stays in the history forever.
 
-What you get instead:
+---
 
-- **A walkthrough for your own half**, sent to you directly — how to add a model and an endpoint if
-  you are on the backend, how to add a screen that calls one if you are on the frontend. Read it
-  once end to end before writing anything; it explains why each piece exists, not just what to type.
-- **This file**, for the rules that apply to both of you.
-- **Me**, for everything else. If you are wondering why something is built the way it is, ask
-  rather than guess — the reasoning usually exists, it is just not in the repository.
+## about The environment
+
+container 1 - **nginx** is the only door to the api (HTTPS, one origin, proxies `/api/` to Django and everything else to
+Vite)
+container 2 - **Vite** server runing the **react** app.
+container 3 - **Postgres** holds the data.
+container 4 - **Vault** holds the secrets.
+
+Short lived containers destroid during the build to generate certificates:
+containers 5, 6  - **cert-init**, **vault-seed**
+
+*Please don't change these containers and settings files. Talk with Dinis if something is broken or you need it setup differently*
+`docker-compose.yml`
+`nginx/`
+`backend/config/settings.py` 
+`src/api/client.ts`
+`src/context/AuthContext.tsx`
