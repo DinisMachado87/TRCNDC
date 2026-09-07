@@ -1,0 +1,61 @@
+name: CI
+
+# Every pull request into main, plus main itself after a merge, so the branch always
+# carries a verdict. No paths: filters anywhere -- a job skipped by a filter never reports,
+# and a required check that never reports leaves the pull request pending forever.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22 # same major as frontend/Dockerfile
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # ci, not install: installs exactly the lockfile and fails if it disagrees
+      # with package.json. Same reasoning as the Dockerfile.
+      - run: npm ci
+
+      - run: npm run lint
+
+      - run: npm run build # tsc -b && vite build -- type errors fail here
+
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # compose resolves env_file: and ${VAULT_TOKEN} at parse time, before any container
+      # exists, so the .env has to be on disk first. ci mode leaves DEBUG unset.
+      - run: sh scripts/init-env.sh ci
+
+      # Naming backend starts only its depends_on chain -- db, vault, vault-seed. nginx
+      # (the ModSecurity image) and the frontend never come up, which is most of the time.
+      # Vault mints SECRET_KEY on the way: secrets/ is empty in a fresh clone, so
+      # seed-vault.sh takes its mint_secret_key branch.
+      # --wait blocks until the healthcheck passes. Without it, exec would start the test
+      # run while entrypoint.sh is still applying migrations -- two processes racing on the
+      # same schema.
+      - run: docker compose up -d --build --wait backend
+
+      # -T: exec allocates a TTY by default and a runner has none.
+      - run: docker compose exec -T backend python manage.py test
+
+      # always(): a red check has to be readable without reproducing it locally.
+      - if: always()
+        run: docker compose logs backend vault-seed
+
+      - if: always()
+        run: docker compose down -v

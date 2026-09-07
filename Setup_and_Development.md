@@ -8,7 +8,7 @@ If you wonder why something is built the way it is, ask rather than guess.
   - **React side** — who's logged in, new pages, calling the API                        
   - **Django side** — creating an app, request.user, migrations                         
   - **Differs from tutorials** — things not to "fix"                                    
-  - **Git rules** — branches, what never gets committed 
+  - **Git and pull requests** — branches, reviews, the checks that run
   - **about the environment**
 ---
 
@@ -37,13 +37,12 @@ newgrp docker                              # to pick up the group in your curren
 ```bash
 git clone <repo> && cd transcendence
 
-cp backend/.env.example backend/.env    # copy .env backend template 
-cp .env.example .env                    # copy .env root template 
+sh scripts/init-env.sh                  # writes .env, secrets invented for you
 ```
 
-Open both `.env` files and replace every `<password>` placeholder (and `VAULT_TOKEN`) with
-values you invent — long and random, but nothing to memorize. They are local to your
-machine and never committed; already in the gitignore.
+One `.env` at the repo root, local to your machine and never committed; already in the
+gitignore. Safe to run again — it skips when the file exists and never overwrites, because
+Postgres bakes the password into its volume the first time it boots.
 
 ```bash
 docker compose up                       # builds, generates the TLS cert, seeds Vault, migrates the DB, serves. Everything.
@@ -76,7 +75,8 @@ neither — they apply on save.
 | still `permission denied` after a new terminal | `newgrp docker` fixes the current shell. New terminals inherit the desktop session's groups, so only a full logout (or reboot) fixes all of them |
 | `port 5432 already allocated` | a Postgres installed on your machine is running. Stop and disable it |
 | backend restarts in a loop, `hvac ... InvalidPath` | `docker compose logs vault-seed`, then `docker compose up vault-seed` |
-| `password authentication failed` | you edited `POSTGRES_*` after the volume existed. `docker compose down -v`, up again |
+| `password authentication failed` | the `POSTGRES_*` in `.env` no longer match the volume — you edited them, or regenerated `.env`. `docker compose down -v`, up again (wipes the dev database) |
+| `vault` exits, `panic: runtime error: invalid memory address` | `vault/certs/` is not writable by Vault's user. `sh scripts/init-env.sh` fixes the mode; it is safe to run with an `.env` already present |
 | `ERR_SSL_PROTOCOL_ERROR` | you typed `http://localhost:443`. Use `https://localhost` |
 
 Any issues or questions just ask.
@@ -130,10 +130,15 @@ to work — until the first token expiry, ~15 minutes in.)
 **The wiring behind all this** is `<AuthProvider>` wrapping the whole app in `App.tsx` —
 that's what lets any component call `useAuth()`. It lives in these files; 
 *please don't change these pages without checking with Dinis*:
-- `src/context/AuthContext.tsx` 
+- `src/context/AuthContext.ts` — the context object and the `useAuth` hook
+- `src/context/AuthProvider.tsx` — the provider component
 - `src/components/ProtectedRoute.tsx` 
 - `src/components/PublicRoute.tsx` 
 - `src/api/client.ts`
+
+(Two files, not one, because eslint's fast-refresh rule wants a file to export components
+*or* plain values, not both. `useAuth` still imports from `"../context/AuthContext"` exactly
+as before.)
 
 ---
 
@@ -207,7 +212,33 @@ Tutorials will tell you to do things that are already done here differently, bec
 
 ---
 
-## Git
+## Git and pull requests
+
+**pushing to `main` is protected.** 
+Every change goes through a pull request that one other person has approved and that both automated checks have passed.
+```bash
+git switch main && git pull              # always start from what is on the remote
+git switch -c feature/<feature>           # one branch per unit of work
+# ...Work and commit
+git push -u origin feature/<feature>      # -u links it; later pushes are a bare "git push"
+```
+
+Then on GitHub: **Compare & pull request** → fill in the template that appears → **Create**.
+
+**Two checks run on every pull request**, and the merge button stays disabled until both are green and someone has approved:
+
+| Check | What it runs | Fails when |
+|---|---|---|
+| `frontend` | `npm ci`, `npm run lint`, `npm run build` | lint error, TypeScript error, or `package-lock.json` out of sync with `package.json` |
+| `backend` | the real stack: `docker compose up backend`, then `manage.py test` | migrations break, the container will not start, Vault seeding fails, or a test fails |
+
+They run on a machine with none of your local state — no `.env`, no `node_modules`, no
+database volume. That is the point: they do what a colleague's first clone does.
+
+**When a check is red**, click **Details** next to it. The failing step is already expanded;
+read the last lines before the error. For `backend`, the `docker compose logs` step just
+below holds the stack's own output. Push a fix to the same branch — the pull request updates
+in place and the checks re-run. Never open a second PR for a fix.
 
 - **Never commit:** 
 `.env`
@@ -233,6 +264,9 @@ containers 5, 6  - **cert-init**, **vault-seed**
 *Please don't change these containers and settings files. Talk with Dinis if something is broken or you need it setup differently*
 `docker-compose.yml`
 `nginx/`
+`scripts/`
+`.github/workflows/ci.yml`
 `backend/config/settings.py` 
 `src/api/client.ts`
-`src/context/AuthContext.tsx`
+`src/context/AuthContext.ts`
+`src/context/AuthProvider.tsx`

@@ -8,8 +8,10 @@ VAULT_PATH=secret/transcendence  # one document, many keys
 
 mint_secret_key() {
 	# same charset as Django's get_random_secret_key; no ' " \ so the
-	# quoted env line and the JSON below are safe by construction
-	key=$(tr -dc 'a-z0-9!@#$%^&*(-_=+)' < /dev/urandom | head -c 50)
+	# quoted env line and the JSON below are safe by construction.
+	# The trailing "-" is deliberate: written mid-set as "(-_" tr reads a RANGE,
+	# 0x28-0x5F, which smuggles in backslashes and breaks the JSON below.
+	key=$(tr -dc 'a-z0-9!@#$%^&*()_=+-' < /dev/urandom | head -c 50)
 	printf "SECRET_KEY='%s'\n" "$key" > "$SEED"
 	chown "$(stat -c %u:%g /secrets)" "$SEED" # container is root; match host dir owner
 }

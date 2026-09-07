@@ -1,16 +1,9 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { client, setAccessToken } from "../api/client";
 import type { LoginOutcome, User } from "../api/types";
 
-interface AuthValue {
-	user: User | null;
-	loading: boolean;
-	login: (username: string, password: string) => Promise<LoginOutcome>;
-	logout: () => Promise<void>;
-}
-
-const AuthContext = createContext<AuthValue | null>(null);
+import { AuthContext } from "./AuthContext";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
 	const [user, setUser] = useState<User | null>(null);
@@ -64,10 +57,3 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	);
 }
 
-// The hook every consumer uses. Throwing here turns "used outside the provider"
-// into a clear error instead of a null-dereference three components array.
-export function useAuth() {
-	const value = useContext(AuthContext);
-	if (value === null) throw new Error("useAuth must be used inside <AuthProvider>");
-	return value;
-}
