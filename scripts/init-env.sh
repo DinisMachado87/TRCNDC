@@ -12,9 +12,13 @@ set -eu
 
 MODE=${1:-dev}
 ENV_FILE=.env
+TEMPLATE=.env.example
 
 # Paths are relative to the repo root.
 [ -f docker-compose.yml ] || { echo "run me from the repo root" >&2; exit 1; }
+
+# The template is load-bearing, not documentation: .env is generated from it.
+[ -f "$TEMPLATE" ] || { echo "$TEMPLATE missing -- .env is generated from it" >&2; exit 1; }
 
 # Above the .env check on purpose: a clone that already has a .env still needs this.
 # Vault runs as uid 100 and writes its dev TLS material into this bind mount. A fresh
@@ -28,33 +32,26 @@ if [ -f "$ENV_FILE" ]; then
 	exit 0
 fi
 
-# settings.py tests `"DEBUG" in os.environ`, so the line's presence is the whole switch.
 case "$MODE" in
-	dev) DEBUG_LINE="DEBUG=1" ;;
-	ci) DEBUG_LINE="" ;;
+	dev | ci) ;;
 	*) echo "usage: $0 [dev|ci]" >&2; exit 1 ;;
 esac
 
-# Same charset trick as seed-vault.sh: no quotes or backslashes, so the env lines are
-# safe by construction.
+# Alphanumeric only, like seed-vault.sh's key: no quote, backslash, "|" or "&" can reach
+# the sed replacement below or the env line it writes. Safe by charset, not by escaping.
 mint() { tr -dc 'a-zA-Z0-9' < /dev/urandom | head -c 32; }
 
-# Same keys as .env.example. The localhost forms are the host-venv values; compose
-# overrides VAULT_ADDR, VAULT_CACERT and DB_HOST with service names for the container.
-cat > "$ENV_FILE" <<EOF
-VAULT_ADDR=https://localhost:8200
-VAULT_TOKEN=$(mint)
-VAULT_CACERT=../vault/certs/vault-ca.pem
+# The template is the single source for keys, values and comments -- only the two secrets
+# are replaced. A key added to .env.example reaches every new clone with no change here.
+# Matching on ^KEY= rather than on the placeholder text keeps that text free to change.
+sed -e "s|^VAULT_TOKEN=.*|VAULT_TOKEN=$(mint)|" \
+	-e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(mint)|" \
+	"$TEMPLATE" > "$ENV_FILE"
 
-$DEBUG_LINE
+# settings.py tests `"DEBUG" in os.environ`, so the key's presence is the whole switch --
+# ci comments it out rather than setting it to 0, which would still read as "on".
+if [ "$MODE" = ci ]; then
+	sed -i 's|^DEBUG=1|#DEBUG=1|' "$ENV_FILE"
+fi
 
-DB_HOST=localhost
-DB_PORT=5432
-ALLOWED_HOSTS=*
-
-POSTGRES_USER=transcendence
-POSTGRES_DB=transcendence
-POSTGRES_PASSWORD=$(mint)
-EOF
-
-echo "wrote $ENV_FILE"
+echo "wrote $ENV_FILE from $TEMPLATE"

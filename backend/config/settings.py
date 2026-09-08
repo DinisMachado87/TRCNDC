@@ -47,7 +47,9 @@ SECRET_KEY = vault_secret("SECRET_KEY")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = "DEBUG" in os.environ
 
-ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "*").split(",")
+# Default denies everything but this machine. 127.0.0.1 is required, not cosmetic:
+# the compose healthcheck probes http://127.0.0.1:8000/api/health/.
+ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
 # Trust nginx's X-Forwarded-Proto header when deciding whether the request was secure.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

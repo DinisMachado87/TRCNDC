@@ -51,6 +51,10 @@ docker compose up                       # builds, generates the TLS cert, seeds 
 Open **https://localhost**. Chrome warns about the certificate — click through. It is
 self-signed (nobody vouches for it), but the encryption is real. Expected in dev.
 
+nginx is the only published port, and it binds loopback only. Running in a VM is the one
+exception: its port-forward hits the guest's NAT interface, not guest loopback, so add
+`BIND=0.0.0.0` to `.env` and keep the forward's Host IP at `127.0.0.1`.
+
 
 ### Running during development
 
@@ -73,7 +77,7 @@ neither — they apply on save.
 |---|---|
 | `permission denied` on the docker socket | you are not in the `docker` group — add yourself, log out and back in |
 | still `permission denied` after a new terminal | `newgrp docker` fixes the current shell. New terminals inherit the desktop session's groups, so only a full logout (or reboot) fixes all of them |
-| `port 5432 already allocated` | a Postgres installed on your machine is running. Stop and disable it |
+| `port 443 already allocated` | something else holds 443. Nothing but nginx publishes a port now, so it is not one of ours |
 | backend restarts in a loop, `hvac ... InvalidPath` | `docker compose logs vault-seed`, then `docker compose up vault-seed` |
 | `password authentication failed` | the `POSTGRES_*` in `.env` no longer match the volume — you edited them, or regenerated `.env`. `docker compose down -v`, up again (wipes the dev database) |
 | `vault` exits, `panic: runtime error: invalid memory address` | `vault/certs/` is not writable by Vault's user. `sh scripts/init-env.sh` fixes the mode; it is safe to run with an `.env` already present |

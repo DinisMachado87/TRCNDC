@@ -2,8 +2,7 @@ services:
   db:
     image: postgres:17
     env_file: ./.env
-    ports:
-      - "5432:5432" # "host:container" -- publish it so the venv's Django can reach it
+    # Not published. Only backend talks to it, over the compose network as "db".
     volumes:
       # Permanent storage outside the container;
       # Without it the DB when container restarsts
@@ -27,8 +26,8 @@ services:
       # client
       VAULT_ADDR: https://127.0.0.1:8200 
       VAULT_CACERT: /vault/certs/vault-ca.pem 
-    ports:
-      - "8200:8200" # published so the host venv's Django reaches it too
+    # Not published. backend and vault-seed reach it as "vault"; dev mode keeps an
+    # unsealed store behind the root token, so nothing should reach it from outside.
     volumes:
       - ./vault/certs:/vault/certs # cert + key + CA land here, readable from the host
     healthcheck:
@@ -65,8 +64,8 @@ services:
     build: ./backend
     env_file: ./.env
     environment:
-      # LITERALS, overriding the localhost forms in .env. Those are correct for the
-      # host venv and wrong from inside a container, where "localhost" is this container.
+      # LITERALS, so the container is right whatever .env says. Inside a container
+      # "localhost" is this container, never db or vault.
       DB_HOST: db                                 # compose's DNS resolves service names
       VAULT_ADDR: https://vault:8200
       VAULT_CACERT: /vault/certs/vault-ca.pem     # absolute; .env's ../vault/... is relative to backend/
@@ -97,8 +96,10 @@ services:
       SSL_PORT: "8443"
       MODSEC_RULE_ENGINE: DetectionOnly           # evaluate and log, block nothing, in phase 0
     ports:
-      - "443:8443"
-      - "80:8080"                                 # only to redirect; 8080 is the image's PORT default, matching nginx.conf
+      # BIND is unset for everyone but the VM, where VBox forwards to the guest's
+      # NAT interface (10.0.2.15) rather than its loopback. Set it in .env, never here.
+      - "${BIND:-127.0.0.1}:443:8443"
+      - "${BIND:-127.0.0.1}:80:8080"              # only to redirect; 8080 is the image's PORT default, matching nginx.conf
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/templates/conf.d/default.conf.template:ro
       - ./nginx/certs:/etc/nginx/certs:ro
