@@ -49,10 +49,47 @@ class AuthRouteReachabilityTests(APITestCase):
                 self.assertNotEqual(response.status_code, 404)
 
 
-PASSWORD = "Sufficient!Pass1"  # passes validate_password; reused so the tests read alike
+
+class AuthTestCase(APITestCase):
+    """One user and the two moves every auth test makes: log in, and arrive carrying a
+    refresh cookie. Subclasses assert; they do not rebuild the fixture.
+
+    Assertions stay inline in the tests on purpose -- a test should read top to bottom
+    without jumping to a helper to learn what it checks.
+    """
+
+    USERNAME = "bob"
+    EMAIL = "bob@example.com"
+    PASSWORD = "Sufficient!Pass1"  # passes validate_password
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username=self.USERNAME, email=self.EMAIL, password=self.PASSWORD
+        )
+
+    def login(self, password=None):
+        """The whole response, so a caller can assert on the body or on the cookie."""
+        return self.client.post(
+            reverse("login"),
+            {"username": self.USERNAME, "password": password or self.PASSWORD},
+            format="json",
+        )
+
+    def refresh_token(self):
+        """The cookie value a browser would be holding after a login."""
+        return self.login().cookies[REFRESH_COOKIE].value
+
+    def arrive_with(self, refresh):
+        """Put a refresh cookie on the next request, as the browser would."""
+        self.client.cookies[REFRESH_COOKIE] = refresh
 
 
 class RegisterTests(APITestCase):
+    """Deliberately not an AuthTestCase: two of these assert the user does NOT exist,
+    so a setUp that creates one would fight them."""
+
+    PASSWORD = "Sufficient!Pass1"
+
     def setUp(self):
         self.url = reverse("register")
 
@@ -68,10 +105,10 @@ class RegisterTests(APITestCase):
         self.assertFalse(User.objects.filter(username="bob").exists())
 
     def test_duplicate_username_is_rejected(self):
-        User.objects.create_user(username="bob", password=PASSWORD)
+        User.objects.create_user(username="bob", password=self.PASSWORD)
         response = self.client.post(
             self.url,
-            {"username": "bob", "email": "other@example.com", "password": PASSWORD},
+            {"username": "bob", "email": "other@example.com", "password": self.PASSWORD},
             format="json",
         )
         self.assertEqual(response.status_code, 400)
@@ -80,7 +117,7 @@ class RegisterTests(APITestCase):
     def test_registration_creates_the_user_with_profile_and_settings(self):
         response = self.client.post(
             self.url,
-            {"username": "bob", "email": "bob@example.com", "password": PASSWORD},
+            {"username": "bob", "email": "bob@example.com", "password": self.PASSWORD},
             format="json",
         )
         self.assertEqual(response.status_code, 201)
@@ -90,24 +127,13 @@ class RegisterTests(APITestCase):
         self.assertTrue(Profile.objects.filter(user=user).exists())
         self.assertTrue(Settings.objects.filter(user=user).exists())
         # create_user hashes; a plain create() would store the password as typed.
-        self.assertTrue(user.check_password(PASSWORD))
-        self.assertNotEqual(user.password, PASSWORD)
+        self.assertTrue(user.check_password(self.PASSWORD))
+        self.assertNotEqual(user.password, self.PASSWORD)
 
 
-class LoginTests(APITestCase):
-    def setUp(self):
-        self.user = User.objects.create_user(
-            username="bob", email="bob@example.com", password=PASSWORD
-        )
-        self.url = reverse("login")
-
-    def post(self, password):
-        return self.client.post(
-            self.url, {"username": "bob", "password": password}, format="json"
-        )
-
+class LoginTests(AuthTestCase):
     def test_success_returns_the_tagged_outcome_and_no_refresh_in_the_body(self):
-        response = self.post(PASSWORD)
+        response = self.login()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["status"], "authenticated")
         self.assertIn("access", response.data)
@@ -115,106 +141,77 @@ class LoginTests(APITestCase):
         self.assertNotIn("refresh", response.data)
 
     def test_refresh_cookie_carries_every_flag_the_design_depends_on(self):
-        cookie = self.post(PASSWORD).cookies[REFRESH_COOKIE]
+        cookie = self.login().cookies[REFRESH_COOKIE]
         self.assertTrue(cookie["httponly"])  # document.cookie cannot read it
         self.assertTrue(cookie["secure"])  # HTTPS only
         self.assertEqual(cookie["samesite"], "Lax")  # not sent on cross-site POST
         self.assertEqual(cookie["path"], "/api/auth/")  # not on every API call
 
     def test_wrong_password_is_401_and_sets_no_cookie(self):
-        response = self.post("wrong-password")
+        response = self.login(password="wrong-password")
         self.assertEqual(response.status_code, 401)
         self.assertNotIn(REFRESH_COOKIE, response.cookies)
 
 
-class MeTests(APITestCase):
-    def setUp(self):
-        self.user = User.objects.create_user(
-            username="bob", email="bob@example.com", password=PASSWORD
-        )
-        self.url = reverse("me")
-
+class MeTests(AuthTestCase):
     def test_anonymous_is_rejected(self):
-        response = self.client.get(self.url)
+        response = self.client.get(reverse("me"))
         # 401, not 200-with-null and not a redirect to a login page.
         self.assertEqual(response.status_code, 401)
 
     def test_authenticated_returns_the_shape_the_frontend_reads(self):
-        access = self.client.post(
-            reverse("login"),
-            {"username": "bob", "password": PASSWORD},
-            format="json",
-        ).data["access"]
+        access = self.login().data["access"]
 
         # Through the real Authorization header, so JWTAuthentication is exercised.
-        response = self.client.get(self.url, HTTP_AUTHORIZATION=f"Bearer {access}")
+        response = self.client.get(reverse("me"), HTTP_AUTHORIZATION=f"Bearer {access}")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["username"], "bob")
+        self.assertEqual(response.data["username"], self.USERNAME)
         self.assertIn("profile", response.data)
         self.assertIn("settings", response.data)
         # Reserved for 1.7; false everywhere until then, but always present.
         self.assertFalse(response.data["two_factor_enabled"])
 
 
-class RefreshTests(APITestCase):
-    def setUp(self):
-        User.objects.create_user(username="bob", password=PASSWORD)
-        self.url = reverse("refresh")
-
-    def login_cookie(self):
-        response = self.client.post(
-            reverse("login"),
-            {"username": "bob", "password": PASSWORD},
-            format="json",
-        )
-        return response.cookies[REFRESH_COOKIE].value
+class RefreshTests(AuthTestCase):
+    def refresh(self):
+        return self.client.post(reverse("refresh"), {}, format="json")
 
     def test_without_a_cookie_it_is_401(self):
         # The frontend hits this on every cold load while logged out.
-        response = self.client.post(self.url, {}, format="json")
+        response = self.refresh()
         self.assertEqual(response.status_code, 401)
         self.assertEqual(response.data["detail"], "No refresh cookie")
 
     def test_valid_cookie_returns_a_new_access_token_and_rotates_the_cookie(self):
-        first = self.login_cookie()
-        self.client.cookies[REFRESH_COOKIE] = first
+        first = self.refresh_token()
+        self.arrive_with(first)
 
-        response = self.client.post(self.url, {}, format="json")
+        response = self.refresh()
         self.assertEqual(response.status_code, 200)
         self.assertIn("access", response.data)
         self.assertNotEqual(response.cookies[REFRESH_COOKIE].value, first)
 
     def test_the_rotated_out_refresh_token_cannot_be_replayed(self):
-        first = self.login_cookie()
-        self.client.cookies[REFRESH_COOKIE] = first
-        self.client.post(self.url, {}, format="json")  # rotates, blacklists "first"
+        stolen = self.refresh_token()
 
-        self.client.cookies[REFRESH_COOKIE] = first  # a stolen copy of the old one
-        response = self.client.post(self.url, {}, format="json")
-        self.assertEqual(response.status_code, 401)
+        self.arrive_with(stolen)
+        self.refresh()  # rotates it out, and blacklists it
+
+        self.arrive_with(stolen)
+        self.assertEqual(self.refresh().status_code, 401)
 
 
-class LogoutTests(APITestCase):
-    def setUp(self):
-        User.objects.create_user(username="bob", password=PASSWORD)
-        self.refresh = (
-            self.client.post(
-                reverse("login"),
-                {"username": "bob", "password": PASSWORD},
-                format="json",
-            )
-            .cookies[REFRESH_COOKIE]
-            .value
-        )
-
+class LogoutTests(AuthTestCase):
     def test_logout_clears_the_cookie_and_revokes_the_token(self):
-        self.client.cookies[REFRESH_COOKIE] = self.refresh
+        refresh = self.refresh_token()
+
+        self.arrive_with(refresh)
         response = self.client.post(reverse("logout"), {}, format="json")
         self.assertEqual(response.status_code, 204)
         # delete_cookie sets it empty -- the browser drops it on receipt.
         self.assertEqual(response.cookies[REFRESH_COOKIE].value, "")
 
         # Revocation is server-side: a copy taken before logout is now useless.
-        self.client.cookies[REFRESH_COOKIE] = self.refresh
+        self.arrive_with(refresh)
         replayed = self.client.post(reverse("refresh"), {}, format="json")
         self.assertEqual(replayed.status_code, 401)
