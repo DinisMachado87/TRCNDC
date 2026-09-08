@@ -29,6 +29,32 @@ export function setOnRefreshed(fn: (token: string) => void) {
 	onRefreshed = fn;
 }
 
+const REFRESH_PATH = "/auth/refresh/";
+
+// At most one refresh in flight. Rotation makes each refresh token single-use, so two
+// concurrent 401s starting two refreshes means the second replays a token the first just
+// invalidated: 401, and the user is logged out for no reason. Everyone awaits the same
+// promise instead.
+let refreshing: Promise<string> | null = null;
+
+function refreshOnce(): Promise<string> {
+	if (!refreshing) {
+		refreshing = client
+			.post<{ access: string }>(REFRESH_PATH)
+			.then(({ data }) => {
+				accessToken = data.access;
+				onRefreshed?.(data.access);
+				return data.access;
+			})
+			.finally(() => {
+				// Cleared once settled, so the next 401 starts a fresh attempt rather
+				// than awaiting a promise that already failed.
+				refreshing = null;
+			});
+	}
+	return refreshing;
+}
+
 client.interceptors.response.use(
 	(response) => response,
 	async (error) => {
@@ -37,16 +63,14 @@ client.interceptors.response.use(
 		if (
 			error.response?.status !== 401 ||
 			original._retry ||
-			original.url === "/auth/refresh"
+			original.url === REFRESH_PATH
 		) {
 			return Promise.reject(error);
 		}
 
 		original._retry = true;
 		try {
-			const { data } = await client.post<{ access: string }>("/auth/refresh");
-			accessToken = data.access;
-			onRefreshed?.(data.access);
+			await refreshOnce();
 			return client(original);
 		} catch {
 			accessToken = null;
