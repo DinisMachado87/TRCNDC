@@ -17,7 +17,7 @@ export default function Register() {
 		setError(null);
 		try {
 			// Straight to the endpoint, NOT through AuthContext -- registering is not a session.
-			await client.post("/auth/register", { username, email, password });
+			await client.post("/auth/register/", { username, email, password });
 			navigate("/login");
 		} catch (err) {
 			// DRF returns {"username": ["A user with that username already exists."]}

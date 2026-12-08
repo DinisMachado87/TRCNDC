@@ -1,14 +1,11 @@
 ## Working on this project
 
-Quick guide for building features here. The environment is done — your job is features.
-If you wonder why something is built the way it is, ask rather than guess.
-
 # INDEX
   - **Quick start** — install Docker, clone, run                                        
   - **React side** — who's logged in, new pages, calling the API                        
   - **Django side** — creating an app, request.user, migrations                         
   - **Differs from tutorials** — things not to "fix"                                    
-  - **Git and pull requests** — branches, reviews, the checks that run
+  - **Git and pull requests** — branches, the checks that gate `main`
   - **about the environment**
 ---
 
@@ -218,31 +215,35 @@ Tutorials will tell you to do things that are already done here differently, bec
 
 ## Git and pull requests
 
-**pushing to `main` is protected.** 
-Every change goes through a pull request that one other person has approved and that both automated checks have passed.
+**`main` only accepts code that passes the tests.** Nobody pushes to `main` directly, and nobody reviews: we work in different languages, so the tests are the review. You push a branch, open a pull request, and GitHub merges it by itself once both checks are green.
+
 ```bash
-git switch main && git pull              # always start from what is on the remote
-git switch -c feature/<feature>           # one branch per unit of work
-# ...Work and commit
-git push -u origin feature/<feature>      # -u links it; later pushes are a bare "git push"
+git switch main && git pull                    # always start from what is on the remote
+git switch -c feature/<feature>                # one branch per unit of work
+# ...work and commit
+git push -u origin feature/<feature>           # -u links it; later pushes are a bare "git push"
+gh pr create --fill                            # --fill: title and body from your commits
+gh pr merge --auto --squash --delete-branch    # --auto: merges once checks pass; --squash: one commit on main; --delete-branch: removes the branch after
 ```
 
-Then on GitHub: **Compare & pull request** → fill in the template that appears → **Create**.
+Without `gh`: on GitHub, **Compare & pull request**, then **Create pull request**, then **Enable auto-merge**, then **Confirm**.
 
-**Two checks run on every pull request**, and the merge button stays disabled until both are green and someone has approved:
+**Two checks run on every pull request.** The merge waits until both are green:
 
 | Check | What it runs | Fails when |
 |---|---|---|
-| `frontend` | `npm ci`, `npm run lint`, `npm run build` | lint error, TypeScript error, or `package-lock.json` out of sync with `package.json` |
+| `frontend` | `npm ci`, `npm run lint`, `npm test`, `npm run build` | lint error, failing test, TypeScript error, or `package-lock.json` out of sync with `package.json` |
 | `backend` | the real stack: `docker compose up backend`, then `manage.py test` | migrations break, the container will not start, Vault seeding fails, or a test fails |
 
-They run on a machine with none of your local state — no `.env`, no `node_modules`, no
-database volume. That is the point: they do what a colleague's first clone does.
+They run on a machine with none of your local state — no `.env`, no `node_modules`, no database volume. That is the point: they do what a colleague's first clone does.
 
-**When a check is red**, click **Details** next to it. The failing step is already expanded;
-read the last lines before the error. For `backend`, the `docker compose logs` step just
-below holds the stack's own output. Push a fix to the same branch — the pull request updates
-in place and the checks re-run. Never open a second PR for a fix.
+**When a check is red**, nothing merges. Click **Details** next to it. The failing step is already expanded; read the last lines before the error. For `backend`, the `docker compose logs` step just below holds the stack's own output. Push a fix to the same branch: the pull request updates in place, the checks re-run, and auto-merge stays on. Never open a second PR for a fix.
+
+**Run the tests before pushing** to avoid the round trip:
+```bash
+docker compose exec frontend npm test
+docker compose exec backend python manage.py test
+```
 
 - **Never commit:** 
 `.env`
