@@ -1,0 +1,4 @@
+{
+	"home": { "greeting": "Olá", "unlogged": "Não autenticado"},
+	"auth": { "login": "Entrar", "logout": "Sair"}
+}
