@@ -1,4 +1,4 @@
 {
 	"home": { "greeting": "Hello", "unlogged": "Not signed in"},
-	"auth": { "login": "Log in", "logout": "Log out", "username": "username", "password": "password"}
+	"auth": { "login": "Log in", "logout": "Log out", "username": "username", "password": "password", "email": "email"}
 }

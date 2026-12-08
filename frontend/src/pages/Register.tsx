@@ -4,6 +4,9 @@ import axios from "axios";
 
 import { client } from "../api/client";
 import { Field } from "../components/Field";
+import { useTranslation } from 'react-i18next';
+
+
 
 export default function Register() {
 	const navigate = useNavigate();
@@ -11,6 +14,7 @@ export default function Register() {
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [error, setError] = useState<string | null>(null);
+	const { t } = useTranslation();
 
 	async function handleSubmit(event: React.FormEvent) {
 		event.preventDefault();
@@ -31,16 +35,16 @@ export default function Register() {
 			onSubmit={handleSubmit}
 			className="mx-auto mt-20 flex max-w-sm flex-col gap-3" >
 			<Field
-				placeholder="username"
+				placeholder={t("auth.username")}
 				value={username}
 				onChange={setUsername} />
 			<Field
-				placeholder="email"
+				placeholder={t("auth.email")}
 				type="email"
 				value={email}
 				onChange={setEmail} />
 			<Field
-				placeholder="password"
+				placeholder={t("auth.password")}
 				type="password"
 				value={password}
 				onChange={setPassword} />
