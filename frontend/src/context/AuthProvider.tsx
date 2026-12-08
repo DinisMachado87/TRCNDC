@@ -12,18 +12,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 	async function login(username: string, password: string): Promise<LoginOutcome> {
 		// A wrong password throws here (401) and is the caller's to catch.
-		const { data } = await client.post<LoginOutcome>("/auth/login", { username, password });
+		const { data } = await client.post<LoginOutcome>("/auth/login/", { username, password });
 
 		if (data.status === "authenticated") {
 			setAccessToken(data.access);
-			const me = await client.get<User>("/auth/me");
+			const me = await client.get<User>("/auth/me/");
 			setUser(me.data);
 		}
 		return data;
 	}
 
 	async function logout() {
-		await client.post("/auth/logout");
+		await client.post("/auth/logout/");
 		setAccessToken(null);
 		setUser(null);
 	}
@@ -36,9 +36,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 		// the reload; if it is still valid we get an access token back without a password.
 		(async () => {
 			try {
-				const { data } = await client.post<{ access: string }>("/auth/refresh");
+				const { data } = await client.post<{ access: string }>("/auth/refresh/");
 				setAccessToken(data.access);
-				const me = await client.get<User>("/auth/me");
+				const me = await client.get<User>("/auth/me/");
 				setUser(me.data);
 			} catch {
 				// No cookie, expired, or blacklisted. Not an error -- it means "logged out".
