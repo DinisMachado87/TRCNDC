@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
 import { Field } from "../components/Field";
+import { useTranslation } from 'react-i18next';
 
 export default function Login() {
 	const { login } = useAuth();
@@ -10,6 +11,7 @@ export default function Login() {
 	const [username, setUsername] = useState("");
 	const [password, setPassword] = useState("");
 	const [error, setError] = useState<string | null>(null);
+	const { t } = useTranslation();
 
 	async function handleSubmit(event: React.FormEvent) {
 		event.preventDefault(); // stop the browser's own form submission
@@ -30,11 +32,11 @@ export default function Login() {
 	return (
 		<form onSubmit={handleSubmit} className="mx-auto mt-20 flex max-w-sm flex-col gap-3">
 			<Field
-				placeholder="username"
+				placeholder={t('auth.username')}
 				value={username}
 				onChange={setUsername} />
 			<Field
-				placeholder="password"
+				placeholder={t('auth.password')}
 				type="password"
 				value={password}
 				onChange={setPassword} />
