@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
 import { useTranslation } from 'react-i18next';
+import Wallpaper from "../components/Wallpaper";
 
 
 export default function Home() {
@@ -25,25 +26,27 @@ export default function Home() {
 	}
 
 	return (
-		<div className="mx-auto mt-20 flex max-w-sm flex-col gap-3">
-			<h1 className="text-xl">{t('home.greeting')} {user.username}</h1>
-			<p className="text-sm text-gray-600">
-				{user.email} · {user.settings.timezone}
-			</p>
-			<button onClick={handleLogout} className="rounded bg-blue-600 p-2 text-white">
-				{t('auth.logout')}
-			</button>
-			{/* this will be a component soon, just testing now */}
-			 <select
-				aria-label="Language"
-				value={i18n.resolvedLanguage}
-				onChange={(e) => i18n.changeLanguage(e.target.value)}
+		<Wallpaper>
+			<div className="mx-auto mt-20 flex max-w-sm flex-col gap-3">
+				<h1 className="text-xl">{t('home.greeting')} {user.username}</h1>
+				<p className="text-sm text-gray-600">
+					{user.email} · {user.settings.timezone}
+				</p>
+				<button onClick={handleLogout} className="rounded bg-blue-600 p-2 text-white">
+					{t('auth.logout')}
+				</button>
+				{/* this will be a component soon, just testing now */}
+				<select
+					aria-label="Language"
+					value={i18n.resolvedLanguage}
+					onChange={(e) => i18n.changeLanguage(e.target.value)}
 				>
-				<option value="en">EN</option>
-				<option value="pt">PT</option>
-				<option value="fr">FR</option>
+					<option value="en">EN</option>
+					<option value="pt">PT</option>
+					<option value="fr">FR</option>
 				</select>
-		</div>
+			</div>
+		</Wallpaper>
 	);
 }
 

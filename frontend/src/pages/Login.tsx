@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { Field } from "../components/Field";
 import { useTranslation } from 'react-i18next';
+import Wallpaper from "../components/Wallpaper";
 
 export default function Login() {
 	const { login } = useAuth();
@@ -30,19 +31,21 @@ export default function Login() {
 	}
 
 	return (
-		<form onSubmit={handleSubmit} className="mx-auto mt-20 flex max-w-sm flex-col gap-3">
-			<Field
-				placeholder={t('auth.username')}
-				value={username}
-				onChange={setUsername} />
-			<Field
-				placeholder={t('auth.password')}
-				type="password"
-				value={password}
-				onChange={setPassword} />
-			{error && <p className="text-red-600">{error}</p>}
-			<button
-				className="rounded bg-blue-600 p-2 text-white">Log in</button>
-		</form>
+		<Wallpaper>
+			<form onSubmit={handleSubmit} className="mx-auto mt-20 flex max-w-sm flex-col gap-3">
+				<Field
+					placeholder={t('auth.username')}
+					value={username}
+					onChange={setUsername} />
+				<Field
+					placeholder={t('auth.password')}
+					type="password"
+					value={password}
+					onChange={setPassword} />
+				{error && <p className="text-red-600">{error}</p>}
+				<button
+					className="rounded bg-blue-600 p-2 text-white">Log in</button>
+			</form>
+		</Wallpaper>
 	);
 }
