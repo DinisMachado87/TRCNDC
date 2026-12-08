@@ -7,6 +7,7 @@ import Home from "./pages/Home";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PublicRoute from "./components/PublicRoute";
 
+
 export default function App() {
 	return (
 		<AuthProvider>
