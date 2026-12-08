@@ -1,4 +1,4 @@
 {
 	"home": { "greeting": "Bonjour", "unlogged": "Non authentifié"},
-	"auth": { "login": "Se connecter", "logout": "Se déconnecter"}
+	"auth": { "login": "Se connecter", "logout": "Se déconnecter", "username": "nom d'utilisateur", "password": "mot de passe"}
 }
