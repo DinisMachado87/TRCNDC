@@ -257,14 +257,32 @@ All already gitignored when you clone. A key committed once stays in the history
 
 ## about The environment
 
-container 1 - **nginx** is the only door to the api (HTTPS, one origin, proxies `/api/` to Django and everything else to
-Vite)
-container 2 - **Vite** server runing the **react** app.
-container 3 - **Postgres** holds the data.
-container 4 - **Vault** holds the secrets.
+Seven services in `docker-compose.yml`: five run all the time, two run once at startup and exit.
 
-Short lived containers destroid during the build to generate certificates:
-containers 5, 6  - **cert-init**, **vault-seed**
+**Long-running**
+1. **nginx** (`owasp/modsecurity-crs:nginx`) — the only door in. Port 80 only redirects to HTTPS. Port 443 terminates TLS, proxies `/api/` to `backend:8000` and everything else to `frontend:5173` (WebSocket upgrade included, for Vite hot reload). ModSecurity WAF with the OWASP CRS rules, in `DetectionOnly`: logs attacks, blocks nothing yet.
+2. **frontend** (`node:22-alpine`) — Vite dev server running the React app on 5173. Source bind-mounted from the host, so edits hot-reload. `node_modules` lives in an anonymous volume, so the host's copy never mixes in.
+3. **backend** (`python:3.13-slim`) — Django + DRF under gunicorn on 8000, `--reload`. `entrypoint.sh` runs `migrate` before gunicorn starts. Source bind-mounted. Reads `SECRET_KEY` from Vault, DB credentials from `.env`. Healthcheck: `/api/health/`.
+4. **db** (`postgres:17`) — holds the data, in the named volume `pgdata`: survives restarts, not `docker compose down -v`.
+5. **vault** (`hashicorp/vault:1.18`) — holds the secrets. Dev mode over TLS on 8200: in-memory, so `down` wipes it and the next `up` reseeds it. Writes its own CA into `vault/certs/`, which backend trusts.
+
+**One-shot** (run once, exit 0)
+6. **vault-seed** — runs `scripts/seed-vault.sh`: puts `SECRET_KEY` into Vault.
+7. **cert-init** — runs `scripts/generate-certificates.sh`: creates nginx's TLS certificate.
+
+**Startup order** — each waits for the one before:
+vault healthy, then vault-seed done; db healthy; then backend (migrate, gunicorn, healthy); cert-init done and frontend started; then nginx.
+
+**Ports**
+- On your machine: only nginx, `443` (HTTPS) and `80` (redirect), on `127.0.0.1`. `BIND=0.0.0.0` in `.env` opens them on all interfaces, for a VM whose port forward cannot reach the guest's loopback.
+- Inside the compose network only, by service name: backend `8000`, frontend `5173`, db `5432`, vault `8200`. Reach them with `docker compose exec`, never by publishing them.
+
+**Scripts** (`scripts/`)
+- `init-env.sh [dev|ci]` — you run it once, after cloning. Writes `.env` from `.env.example` with a fresh `VAULT_TOKEN` and `POSTGRES_PASSWORD`. Never overwrites an existing `.env`: the DB volume keeps the password it was created with. `ci` turns `DEBUG` off.
+- `seed-vault.sh` — inside vault-seed. Mints `SECRET_KEY` once into `secrets/vault-seed.env`, writes it to Vault on every `up`.
+- `generate-certificates.sh` — inside cert-init. Self-signed `localhost` certificate into `nginx/certs/`, valid 365 days. Skips if one is already there.
+- `run-tests.sh` — what CI runs, against your own stack. Backend tests inside the container; the frontend part runs `npm` on the host, so it needs Node.
+- `backend/entrypoint.sh` — `migrate`, then `exec` gunicorn so gunicorn becomes PID 1.
 
 *Please don't change these containers and settings files. Talk with Dinis if something is broken or you need it setup differently*
 `docker-compose.yml`
