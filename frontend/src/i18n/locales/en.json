@@ -11,5 +11,11 @@
 		"password": "password",
 		"email": "email",
 		"error": "Invalid username or password"
+	},
+	"window": {
+		"maximize": "maximize",
+		"minimize": "minimize",
+		"close": "close",
+		"help": "help"
 	}
 }
