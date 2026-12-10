@@ -3,11 +3,11 @@ import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
 import { useTranslation } from 'react-i18next';
-import Field from "../components/Field";
-import Wallpaper from "../components/Wallpaper";
-import Window from "../components/Window";
-import Button from "../components/Button";
-import ErrorMessage from "../components/ErrorMessage";
+import Field from "../components/design-systems/Field";
+import Wallpaper from "../components/design-systems/Wallpaper";
+import Window from "../components/design-systems/Window";
+import Button from "../components/design-systems/Button";
+import ErrorMessage from "../components/design-systems/ErrorMessage";
 
 export default function Login() {
 	const { login } = useAuth();

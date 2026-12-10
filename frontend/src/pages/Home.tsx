@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
 import { useTranslation } from 'react-i18next';
-import Wallpaper from "../components/Wallpaper";
+import Wallpaper from "../components/design-systems/Wallpaper";
 
 
 export default function Home() {

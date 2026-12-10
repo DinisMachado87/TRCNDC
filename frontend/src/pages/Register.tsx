@@ -3,9 +3,9 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
 import { client } from "../api/client";
-import Field from "../components/Field";
+import Field from "../components/design-systems/Field";
 import { useTranslation } from 'react-i18next';
-import Wallpaper from "../components/Wallpaper";
+import Wallpaper from "../components/design-systems/Wallpaper";
 
 
 
