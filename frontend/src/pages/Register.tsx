@@ -38,7 +38,7 @@ export default function Register() {
 	return (
 		<Wallpaper>
 			<div className="mx-auto mt-20 max-w-sm">
-				<Window variant="default" title={t("auth.register")}>
+				<Window variant="default" title={t("auth.register")} onHelp={() => console.log("send help")}>
 
 					<form
 						onSubmit={handleSubmit}
@@ -71,6 +71,6 @@ export default function Register() {
 					</form>
 				</Window>
 			</div>
-		</Wallpaper>
+		</Wallpaper >
 	);
 }
