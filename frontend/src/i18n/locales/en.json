@@ -7,9 +7,10 @@
 		"login": "Log in",
 		"logout": "Log out",
 		"register": "Register",
-		"username": "username",
-		"password": "password",
-		"email": "email",
+		"username": "Username",
+		"password": "Password",
+		"2FA": "2FA Code",
+		"email": "Email",
 		"error": "Invalid username or password"
 	},
 	"window": {

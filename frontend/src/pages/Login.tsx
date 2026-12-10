@@ -47,6 +47,11 @@ export default function Login() {
 							type="password"
 							value={password}
 							onChange={setPassword} />
+						<Field
+							label={t("auth.2FA")}
+							type="2FA"
+							value="placeholder"
+							onChange={() => { }} />
 						{/* Conditional rendering moved to inside the component*/}
 						<ErrorMessage>{error}</ErrorMessage>
 						<div className="flex justify-end gap-1">
