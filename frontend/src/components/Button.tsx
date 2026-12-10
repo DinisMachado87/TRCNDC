@@ -1,0 +1,29 @@
+
+import type { ButtonHTMLAttributes } from "react"
+
+const base =
+	"min-w-[75px] px-3 py-1 rounded-none font-ui " +
+	"[box-shadow:var(--bevel-raised)] " +
+	"enabled:active:[box-shadow:var(--bevel-sunken)] enabled:active:translate-x-px enabled:active:translate-y-px " +
+	"focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-text focus-visible:-outline-offset-4 " +
+	"disabled:text-text-muted disabled:cursor-not-allowed";
+
+const variants = {
+	default: "bg-surface text-text",
+	primary: "bg-pink-soft text-night",
+} as const;
+
+
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+	variant?: keyof typeof variants;
+}
+
+export default function Button({ variant = "default", className, children, ...rest }: ButtonProps) {
+
+	return (
+		<button
+			className={`${base} ${variants[variant]} ${className}`} {...rest}>
+			{children}
+		</button>
+	)
+}
