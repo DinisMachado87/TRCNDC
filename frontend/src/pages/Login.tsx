@@ -2,11 +2,12 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
-import { Field } from "../components/Field";
 import { useTranslation } from 'react-i18next';
+import Field from "../components/Field";
 import Wallpaper from "../components/Wallpaper";
 import Window from "../components/Window";
 import Button from "../components/Button";
+import ErrorMessage from "../components/ErrorMessage";
 
 export default function Login() {
 	const { login } = useAuth();
@@ -36,7 +37,7 @@ export default function Login() {
 		<Wallpaper>
 			<div className="mx-auto mt-20 max-w-sm">
 				<Window variant="default" title={t("auth.login")}>
-					<form onSubmit={handleSubmit} className="p-3 flex flex-col">
+					<form onSubmit={handleSubmit} className="p-3 flex flex-col gap-2">
 						<Field
 							label={t("auth.username")}
 							value={username}
@@ -46,7 +47,8 @@ export default function Login() {
 							type="password"
 							value={password}
 							onChange={setPassword} />
-						{error && <p className="text-red-600">{error}</p>}
+						{/* Conditional rendering moved to inside the component*/}
+						<ErrorMessage>{error}</ErrorMessage>
 						<div className="flex justify-end gap-1">
 							<Button
 								type="submit" variant="primary">{t("auth.login")}

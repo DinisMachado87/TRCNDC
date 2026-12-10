@@ -5,7 +5,7 @@ interface FieldProps {
 	type?: "text" | "password" | "email";
 }
 
-export function Field({ value, onChange, label, type = "text" }: FieldProps) {
+export default function Field({ value, onChange, label, type = "text" }: FieldProps) {
 	return (
 		<div className="m-1 flex flex-col gap-1 md:flex-row md:items-center">
 			<label className="font-ui text-md md:w-32 md:shrink-0">{label}</label>
