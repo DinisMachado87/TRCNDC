@@ -1,4 +1,15 @@
 {
-	"home": { "greeting": "Hello", "unlogged": "Not signed in"},
-	"auth": { "login": "Log in", "logout": "Log out", "username": "username", "password": "password", "email": "email"}
+	"home": {
+		"greeting": "Hello",
+		"unlogged": "Not signed in"
+	},
+	"auth": {
+		"login": "Log in",
+		"logout": "Log out",
+		"register": "Register",
+		"username": "username",
+		"password": "password",
+		"email": "email",
+		"error": "Invalid username or password"
+	}
 }

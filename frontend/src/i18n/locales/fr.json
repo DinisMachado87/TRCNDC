@@ -1,4 +1,4 @@
 {
 	"home": { "greeting": "Bonjour", "unlogged": "Non authentifié"},
-	"auth": { "login": "Se connecter", "logout": "Se déconnecter", "username": "nom d'utilisateur", "password": "mot de passe", "email": "e-mail"}
+	"auth": { "login": "Se connecter", "logout": "Se déconnecter", "register": "S'inscrire", "username": "nom d'utilisateur", "password": "mot de passe", "email": "e-mail", "error": "Nom d'utilisateur ou mot de passe invalide"}
 }

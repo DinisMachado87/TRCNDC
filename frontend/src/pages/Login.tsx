@@ -5,6 +5,8 @@ import { useAuth } from "../context/AuthContext";
 import { Field } from "../components/Field";
 import { useTranslation } from 'react-i18next';
 import Wallpaper from "../components/Wallpaper";
+import Window from "../components/Window";
+import Button from "../components/Button";
 
 export default function Login() {
 	const { login } = useAuth();
@@ -26,26 +28,36 @@ export default function Login() {
 				// implement 2nd case 2 factor auth
 			}
 		} catch {
-			setError("Invalid username or password");  // not saying WHICH for security
+			setError(t("auth.error"));  // not saying WHICH for security
 		}
 	}
 
 	return (
 		<Wallpaper>
-			<form onSubmit={handleSubmit} className="mx-auto mt-20 flex max-w-sm flex-col gap-3">
-				<Field
-					placeholder={t('auth.username')}
-					value={username}
-					onChange={setUsername} />
-				<Field
-					placeholder={t('auth.password')}
-					type="password"
-					value={password}
-					onChange={setPassword} />
-				{error && <p className="text-red-600">{error}</p>}
-				<button
-					className="rounded bg-blue-600 p-2 text-white">Log in</button>
-			</form>
+			<div className="mx-auto mt-20 max-w-sm">
+				<Window variant="default" title={t("auth.login")}>
+					<form onSubmit={handleSubmit} className="p-3 flex flex-col">
+						<Field
+							label={t("auth.username")}
+							value={username}
+							onChange={setUsername} />
+						<Field
+							label={t("auth.password")}
+							type="password"
+							value={password}
+							onChange={setPassword} />
+						{error && <p className="text-red-600">{error}</p>}
+						<div className="flex justify-end gap-1">
+							<Button
+								type="submit" variant="primary">{t("auth.login")}
+							</Button>
+							<Button
+								type="button" variant="default" onClick={() => navigate("/register")}>{t("auth.register")}
+							</Button>
+						</div>
+					</form>
+				</Window>
+			</div>
 		</Wallpaper>
 	);
 }
