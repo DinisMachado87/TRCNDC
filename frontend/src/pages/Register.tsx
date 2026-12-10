@@ -6,6 +6,10 @@ import { client } from "../api/client";
 import Field from "../components/design-systems/Field";
 import { useTranslation } from 'react-i18next';
 import Wallpaper from "../components/design-systems/Wallpaper";
+import Window from "../components/design-systems/Window";
+import Button from "../components/design-systems/Button";
+import ErrorMessage from "../components/design-systems/ErrorMessage";
+
 
 
 
@@ -33,27 +37,40 @@ export default function Register() {
 
 	return (
 		<Wallpaper>
-			<form
-				onSubmit={handleSubmit}
-				className="mx-auto mt-20 flex max-w-sm flex-col gap-3" >
-				<Field
-					placeholder={t("auth.username")}
-					value={username}
-					onChange={setUsername} />
-				<Field
-					placeholder={t("auth.email")}
-					type="email"
-					value={email}
-					onChange={setEmail} />
-				<Field
-					placeholder={t("auth.password")}
-					type="password"
-					value={password}
-					onChange={setPassword} />
-				{error && <p className="text-red-600">{error}</p>}
-				<button
-					className="rounded bg-blue-600 p-2 text-white">Register</button>
-			</form>
+			<div className="mx-auto mt-20 max-w-sm">
+				<Window variant="default" title={t("auth.register")}>
+
+					<form
+						onSubmit={handleSubmit}
+						className="p-3 flex flex-col gap-2" >
+						<Field
+							label={t("auth.username")}
+							value={username}
+							onChange={setUsername} />
+						<Field
+							label={t("auth.email")}
+							type="email"
+							value={email}
+							onChange={setEmail} />
+						<Field
+							label={t("auth.password")}
+							type="password"
+							value={password}
+							onChange={setPassword} />
+						{/* maybe add confirm password? */}
+						{/* check bug for repeatin error messages */}
+						<ErrorMessage>{error}</ErrorMessage>
+						<div className="flex justify-end gap-1">
+							<Button
+								type="submit" variant="primary">{t("auth.register")}
+							</Button>
+							<Button
+								type="button" variant="default" onClick={() => navigate("/login")}>{t("auth.login")}
+							</Button>
+						</div>
+					</form>
+				</Window>
+			</div>
 		</Wallpaper>
 	);
 }
