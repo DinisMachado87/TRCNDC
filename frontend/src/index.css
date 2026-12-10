@@ -97,6 +97,9 @@
 
 	/* Hard shadow behind a window, no blur */
 	--shadow-window: 5px 6px 0 rgba(20, 0, 50, 0.5);
+
+	/* Error messages */
+	--text-error: #900030;
 }
 
 /* Replaces the values above when <html data-theme="dark"> */
@@ -113,6 +116,8 @@
 	--bevel-mid-light: #3d3558;
 	--bevel-mid-dark: #130f1f;
 	--bevel-dark: #000000;
+	/* Error messages */
+	--text-error: #ff8fae;
 }
 
 /* Accessibility switch: turns the 3D effect off */
@@ -132,6 +137,7 @@
 	--color-text-muted: var(--text-muted);
 	--color-on-color: var(--text-on-color);
 	--color-link: var(--link);
+	--color-error: var(--text-error);
 }
 
 /* Desktop wallpaper, pure CSS. Use: <div className="desktop min-h-screen"> */
