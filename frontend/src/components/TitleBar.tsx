@@ -14,7 +14,7 @@ interface TitleBarProps {
 
 export default function TitleBar({ variant = "default", children }: TitleBarProps) {
 	return (
-		<div className={`flex h-5 items-center justify-between px-2 font-ui text-sm font-bold [text-shadow:var(--anaglyph-md)] ${variants[variant]}`}>
+		<div className={`flex h-5 items-center justify-between px-2 font-ui text-sm font-bold text-shadow-(--anaglyph-md) ${variants[variant]}`}>
 			{children}
 		</div>
 	)
