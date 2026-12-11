@@ -2,6 +2,7 @@
 import type { ButtonHTMLAttributes } from "react"
 
 const base =
+	"inline-flex items-center justify-center gap-1 " +
 	"min-w-[75px] min-h-11 md:min-h-[22px] px-3 py-1 rounded-none font-ui " +
 	"[box-shadow:var(--bevel-raised)] " +
 	"enabled:active:[box-shadow:var(--bevel-sunken)] enabled:active:translate-x-px enabled:active:translate-y-px " +
