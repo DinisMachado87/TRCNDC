@@ -1,4 +1,22 @@
 {
-	"home": { "greeting": "Hello", "unlogged": "Not signed in"},
-	"auth": { "login": "Log in", "logout": "Log out", "username": "username", "password": "password", "email": "email"}
+	"home": {
+		"greeting": "Hello",
+		"unlogged": "Not signed in"
+	},
+	"auth": {
+		"login": "Log in",
+		"logout": "Log out",
+		"register": "Register",
+		"username": "Username",
+		"password": "Password",
+		"2FA": "2FA Code",
+		"email": "Email",
+		"error": "Invalid username or password"
+	},
+	"window": {
+		"maximize": "maximize",
+		"minimize": "minimize",
+		"close": "close",
+		"help": "help"
+	}
 }

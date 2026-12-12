@@ -2,8 +2,12 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
-import { Field } from "../components/Field";
 import { useTranslation } from 'react-i18next';
+import Field from "../components/design-systems/Field";
+import Wallpaper from "../components/design-systems/Wallpaper";
+import Window from "../components/design-systems/Window";
+import Button from "../components/design-systems/Button";
+import ErrorMessage from "../components/design-systems/ErrorMessage";
 
 export default function Login() {
 	const { login } = useAuth();
@@ -25,24 +29,43 @@ export default function Login() {
 				// implement 2nd case 2 factor auth
 			}
 		} catch {
-			setError("Invalid username or password");  // not saying WHICH for security
+			setError(t("auth.error"));  // not saying WHICH for security
 		}
 	}
 
 	return (
-		<form onSubmit={handleSubmit} className="mx-auto mt-20 flex max-w-sm flex-col gap-3">
-			<Field
-				placeholder={t('auth.username')}
-				value={username}
-				onChange={setUsername} />
-			<Field
-				placeholder={t('auth.password')}
-				type="password"
-				value={password}
-				onChange={setPassword} />
-			{error && <p className="text-red-600">{error}</p>}
-			<button
-				className="rounded bg-blue-600 p-2 text-white">Log in</button>
-		</form>
+		<Wallpaper>
+			<div className="mx-auto mt-20 max-w-sm">
+				{/* TODO: implement window button functions */}
+				<Window variant="default" title={t("auth.login")} onHelp={() => console.log("send help")}>
+					<form onSubmit={handleSubmit} className="p-3 flex flex-col gap-2">
+						<Field
+							label={t("auth.username")}
+							value={username}
+							onChange={setUsername} />
+						<Field
+							label={t("auth.password")}
+							type="password"
+							value={password}
+							onChange={setPassword} />
+						<Field
+							label={t("auth.2FA")}
+							type="2FA"
+							value="placeholder"
+							onChange={() => { }} />
+						{/* Conditional rendering moved to inside the component*/}
+						<ErrorMessage>{error}</ErrorMessage>
+						<div className="flex justify-end gap-1">
+							<Button
+								type="submit" variant="primary">{t("auth.login")}
+							</Button>
+							<Button
+								type="button" variant="default" onClick={() => navigate("/register")}>{t("auth.register")}
+							</Button>
+						</div>
+					</form>
+				</Window>
+			</div>
+		</Wallpaper>
 	);
 }

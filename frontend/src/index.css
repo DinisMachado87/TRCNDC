@@ -1,1 +1,198 @@
-@import "tailwindcss"
+@import "tailwindcss";
+
+/* Fixed values: same in light and dark. Each one creates Tailwind classes. */
+@theme static {
+	/* Brand colors. "-soft" is lighter, "-text" is readable as text. */
+	--color-pink: #ff4fa3;
+	--color-pink-soft: #ff9ec7;
+	--color-pink-text: #c2187a;
+	--color-teal: #19d3c5;
+	--color-teal-text: #006b64;
+	--color-yellow: #ffe14d;
+	--color-purple: #7b2ff7;
+	--color-indigo: #4b1fa8;
+	--color-night: #1b0b45;
+	--color-alert: #ff2a5f;
+
+	/* ui = normal interface text, mono = typewriter style (scores, notepad) */
+	--font-ui: Tahoma, Verdana, "Segoe UI", sans-serif;
+	--font-mono: "Courier New", Courier, monospace;
+
+	/* Font sizes, from extra small to the big logo (hero) */
+	--text-xs: 11px;
+	--text-sm: 12px;
+	--text-md: 13px;
+	--text-lg: 15px;
+	--text-xl: 20px;
+	--text-2xl: 38px;
+	--text-hero: 72px;
+}
+
+/* Values that change with the theme, plus effects. */
+:root {
+	/* "Surface" = the background that things sit on.
+	surface: grey of windows, buttons and taskbar
+	surface-well: the hollow areas you read or type in (inputs, chat log)
+	surface-active: a taskbar button that is currently selected */
+	--surface: #c0c0c0;
+	--surface-well: #ffffff;
+	--surface-active: #e6e0f5;
+	/* Text colors. "muted" = less important, like timestamps. */
+	--text: #000000;
+	--text-muted: #333333;
+	--text-on-color: #ffffff;
+	--link: #1a1aa8;
+
+	/* "Bevel" = the fake 3D edge of Windows 98. Light hits from the top left,
+	so one side is bright and the other is dark. These are the four edge colors. */
+	--bevel-light: #ffffff;
+	--bevel-mid-light: #dfdfdf;
+	--bevel-mid-dark: #808080;
+	--bevel-dark: #0a0a0a;
+
+	/* Each recipe is a list of box shadows.
+	"inset" draws the shadow inside the element, like a border.
+	The two numbers are horizontal and vertical offset:
+	positive (1px 1px)   = line on the top and left
+	negative (-1px -1px) = line on the bottom and right */
+
+	/* Sticks out: buttons */
+	--bevel-raised:
+		inset -1px -1px var(--bevel-dark),
+		inset 1px 1px var(--bevel-light),
+		inset -2px -2px var(--bevel-mid-dark),
+		inset 2px 2px var(--bevel-mid-light);
+	/* Sticks out: window frames */
+	--bevel-window:
+		inset -1px -1px var(--bevel-dark),
+		inset 1px 1px var(--bevel-mid-light),
+		inset -2px -2px var(--bevel-mid-dark),
+		inset 2px 2px var(--bevel-light);
+	/* Pushed in: inputs, lists, pressed buttons */
+	--bevel-sunken:
+		inset 1px 1px var(--bevel-mid-dark),
+		inset -1px -1px var(--bevel-light),
+		inset 2px 2px var(--bevel-dark),
+		inset -2px -2px var(--bevel-mid-light);
+	/* Pushed in slightly, one line only: status bar */
+	--bevel-field:
+		inset 1px 1px var(--bevel-mid-dark),
+		inset -1px -1px var(--bevel-light);
+
+	/* "Anaglyph" = the red and blue 3D glasses effect. sm, md, lg = strength.
+	frame is the version for window edges. */
+	--anaglyph-sm: -1px 0 #ff2a5f, 1px 0 #00e5ff;
+	--anaglyph-md: -1.5px 0 #ff2a5f, 1.5px 0 #00e5ff;
+	--anaglyph-lg: -4px 0 #ff2a5f, 4px 0 #00e5ff;
+	--anaglyph-frame: -2px 0 0 rgba(255, 40, 90, 0.8), 2px 0 0 rgba(0, 229, 255, 0.8);
+	/* Title bar gradients, one per app, left to right */
+	--title-default: linear-gradient(90deg, #c2187a, #7b2ff7);
+	--title-friends: linear-gradient(90deg, #00796f, #3b4bd8);
+	--title-notepad: linear-gradient(90deg, #5f3fb0, #a24fd6); /* also Terms, Privacy */
+	/* TODO: delete in case we don't use */
+	--title-games: linear-gradient(90deg, #ffe14d, #ff9ec7);   /* use dark text */
+	--title-snaplog: linear-gradient(90deg, #00796f, #c2187a);
+	--title-blips: linear-gradient(90deg, #3b4bd8, #19d3c5);
+	--title-arcade: linear-gradient(90deg, #ffe14d, #ff4fa3);  /* use black text */
+
+	/* Hard shadow behind a window, no blur */
+	--shadow-window: 5px 6px 0 rgba(20, 0, 50, 0.5);
+
+	/* Error messages */
+	--text-error: #900030;
+}
+
+/* Replaces the values above when <html data-theme="dark"> */
+[data-theme="dark"] {
+	--color-pink-text: #ff7fc4;
+	--color-teal-text: #19d3c5;
+	--surface: #2b2540;
+	--surface-well: #120c22;
+	--surface-active: #4b1fa8;
+	--text: #ece6ff;
+	--text-muted: #a89fc8;
+	--link: #9fb4ff;
+	--bevel-light: #5a4f80;
+	--bevel-mid-light: #3d3558;
+	--bevel-mid-dark: #130f1f;
+	--bevel-dark: #000000;
+	/* Error messages */
+	--text-error: #ff8fae;
+}
+
+/* Accessibility switch: turns the 3D effect off */
+[data-anaglyph="off"] {
+	--anaglyph-sm: none;
+	--anaglyph-md: none;
+	--anaglyph-lg: none;
+	--anaglyph-frame: 0 0 0 transparent;
+}
+
+/* Turns the theme-dependent values into Tailwind classes. */
+@theme inline {
+	--color-surface: var(--surface);
+	--color-surface-well: var(--surface-well);
+	--color-surface-active: var(--surface-active);
+	--color-text: var(--text);
+	--color-text-muted: var(--text-muted);
+	--color-on-color: var(--text-on-color);
+	--color-link: var(--link);
+	--color-error: var(--text-error);
+}
+
+/* Desktop wallpaper, pure CSS. Use: <div className="desktop min-h-screen"> */
+@layer components {
+	.desktop {
+		position: relative;
+		overflow: hidden;
+		/* sky, top to bottom */
+		background: linear-gradient(#1b0b45 0%, #4a1a9a 28%, #c42a95 52%, #ff7fb0 63%, #ffc9a0 70%);
+	}
+
+	/* ::before = an extra decorative element, here the sun */
+	.desktop::before {
+		content: "";
+		position: absolute;
+		left: 50%;
+		top: 40%;
+		width: 260px;
+		height: 260px;
+		transform: translateX(-50%);
+		border-radius: 50%;
+		background: linear-gradient(#ffe14d, #ffb347 40%, #ff4fa3);
+	}
+
+	/* ::after = the stars: one 3px square, copied with box-shadow (x y color) */
+	.desktop::after {
+		content: "";
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 3px;
+		height: 3px;
+		box-shadow: 120px 60px #fff, 330px 30px #fff, 760px 22px #ffe14d,
+			1100px 120px #fff, 640px 150px #19d3c5;
+	}
+
+	/* Dark theme: night sky */
+	[data-theme="dark"] .desktop {
+		background: linear-gradient(#05020f 0%, #120634 40%, #2a0a5e 75%, #4a1a6e 100%);
+	}
+
+	/* Crescent moon: a sky-colored circle painted over part of a pale one */
+	[data-theme="dark"] .desktop::before {
+		top: 12%;
+		width: 160px;
+		height: 160px;
+		background:
+			radial-gradient(circle at 68% 36%, #0b0421 0 44%, transparent 45%),
+			linear-gradient(#fff3c4, #ffc2e0);
+		box-shadow: 0 0 60px 10px rgba(255, 158, 199, 0.45);
+	}
+
+	[data-theme="dark"] .desktop::after {
+		box-shadow: 120px 60px #fff, 330px 30px #fff, 760px 22px #ffe14d,
+			1100px 120px #fff, 640px 150px #19d3c5, 220px 200px #fff,
+			480px 90px #ff9ec7, 900px 240px #fff, 60px 320px #fff, 1280px 40px #fff;
+	}
+}

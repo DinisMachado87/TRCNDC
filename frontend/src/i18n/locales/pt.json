@@ -1,4 +1,5 @@
 {
 	"home": { "greeting": "Olá", "unlogged": "Não autenticado"},
-	"auth": { "login": "Entrar", "logout": "Sair", "username": "nome de usuário", "password": "senha", "email": "e-mail"}
+	"auth": { "login": "Entrar", "logout": "Sair", "register": "Cadastrar", "username": "Nome de usuário", "password": "Senha", "2FA": "Código 2FA", "email": "E-mail", "error": "Nome de usuário ou senha inválidos"},
+	"window": { "maximize": "maximizar", "minimize": "minimizar", "close": "fechar", "help": "ajuda"}
 }
