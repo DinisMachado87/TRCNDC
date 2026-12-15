@@ -15,7 +15,7 @@ export default function ArcadeRecords({ records }: ArcadeRecordsProps) {
 			<TitleBar variant="games">
 				<span>Arcade Records</span>
 			</TitleBar>
-			<dl className="m-1 grid grow grid-cols-[1fr_auto] content-start gap-x-2 gap-y-1 p-2 text-md">
+			<dl className="m-1 grid grow grid-cols-[1fr_auto] content-start gap-x-2 gap-y-0.5 p-2 text-sm">
 				{records.map((record) => (
 					<div key={record.game} className="contents">
 						<dt>{record.game}</dt>

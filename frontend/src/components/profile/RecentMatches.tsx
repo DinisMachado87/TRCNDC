@@ -24,7 +24,7 @@ export default function RecentMatches({ matches }: RecentMatchesProps) {
 			<TitleBar variant="games">
 				<span>Recent Matches</span>
 			</TitleBar>
-			<dl className="m-1 grid grow grid-cols-[1fr_auto] content-start gap-x-2 gap-y-1 p-2 text-md">
+			<dl className="m-1 grid grow grid-cols-[1fr_auto] content-start gap-x-2 gap-y-0.5 p-2 text-sm">
 				{matches.map((match) => (
 					<div key={match.id} className="contents">
 						<dt>

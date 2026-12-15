@@ -6,6 +6,8 @@ import type { User } from "../../api/types";
 import ActionButtons from "./ActionButtons";
 import VisitorCounter from "./VisitorCounter";
 import AboutMe from "./AboutMe";
+import MyTopBuddies from "./MyTopBuddies";
+import type { Buddy } from "./MyTopBuddies";
 import ArcadeRecords from "./ArcadeRecords";
 import type { ArcadeRecord } from "./ArcadeRecords";
 import RecentMatches from "./RecentMatches";
@@ -38,6 +40,17 @@ const arcadeRecords: ArcadeRecord[] = [
 	{ game: "Pong", value: "5 wins" },
 ];
 
+// placeholder until the friends feature exists
+const topBuddies: Buddy[] = [
+	{ id: 1, username: "luna_xo" },
+	{ id: 2, username: "pixel.pal" },
+	{ id: 3, username: "xX_devbuddy_Xx" },
+	{ id: 4, username: "Oracle2K" },
+	{ id: 5, username: "glitter_byte" },
+	{ id: 6, username: "neon.moth" },
+	{ id: 7, username: "dialup_dan" },
+	{ id: 8, username: "sk8r_kat" },
+];
 
 // a sunken box, shared by every placeholder section
 const box = "bg-surface-well p-2 [box-shadow:var(--bevel-sunken)]";
@@ -72,7 +85,7 @@ export default function ProfileWindow({ user }: ProfileWindowProps) {
 				{/* right column:*/}
 				<div className="flex flex-1 flex-col gap-2 md:*:grow">
 					<AboutMe text="hi! i build things at night and break them in the morning. looking for pen pals, bug hunters and anyone who still remembers the sound of dial-up. leave me a note in the scrapbook :)" />
-					<div className={`h-32 ${box}`}>Top 8 buddies</div>
+					<MyTopBuddies buddies={topBuddies} />
 					<div className="flex flex-col gap-2 md:flex-row">
 						<div className="flex flex-col md:flex-1 *:grow"><ArcadeRecords records={arcadeRecords} /></div>
 						<div className="flex flex-col md:flex-1 *:grow"><RecentMatches matches={recentMatches} /></div>

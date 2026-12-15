@@ -5,7 +5,7 @@ interface ProfileCardProps {
 
 export default function ProfileCard({ displayName, username }: ProfileCardProps) {
 	return (
-		<div className="flex flex-col items-center gap-2 bg-surface p-3 text-center [box-shadow:var(--bevel-raised)]">
+		<div className="flex flex-col items-center justify-center gap-2 bg-surface p-3 text-center [box-shadow:var(--bevel-raised)]">
 			<div className="aspect-square w-32 bg-linear-to-br from-yellow via-pink to-indigo [box-shadow:var(--bevel-sunken)]" />
 			<h2 className="font-bold">{displayName || username}</h2>
 			<p className="flex items-center gap-1 text-teal-text">

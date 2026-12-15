@@ -17,7 +17,7 @@ export default function Scrapbook({ entries }: ScrapbookProps) {
 			<TitleBar variant="notepad">
 				<span>Scrapbook</span>
 			</TitleBar>
-			<ul className="m-1 flex grow flex-col bg-surface p-2 text-md">
+			<ul className="m-1 flex grow flex-col bg-surface p-2 pb-6 text-md">
 				{entries.map((entry) => (
 					<li key={entry.id}>
 						<span className="font-bold text-pink-text">{entry.author}</span>
