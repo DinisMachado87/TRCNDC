@@ -8,7 +8,7 @@ export default function Profile() {
 
 	return (
 		<Wallpaper>
-			<div className="mx-auto mt-20 max-w-3xl px-2">
+			<div className="mx-auto mt-20 max-w-4xl px-2">
 				<ProfileWindow user={user} />
 			</div>
 		</Wallpaper>

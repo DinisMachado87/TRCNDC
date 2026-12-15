@@ -3,6 +3,41 @@ import { useNavigate } from "react-router-dom";
 import Window from "../design-systems/Window";
 import ProfileCard from "./ProfileCard";
 import type { User } from "../../api/types";
+import ActionButtons from "./ActionButtons";
+import VisitorCounter from "./VisitorCounter";
+import AboutMe from "./AboutMe";
+import ArcadeRecords from "./ArcadeRecords";
+import type { ArcadeRecord } from "./ArcadeRecords";
+import RecentMatches from "./RecentMatches";
+import type { Match } from "./RecentMatches";
+import Scrapbook from "./Scrapbook";
+import type { ScrapbookEntry } from "./Scrapbook";
+
+// placeholder until friends can leave messages
+const scrapbookEntries: ScrapbookEntry[] = [
+	{ id: 1, author: "~*luna_xo*~", date: "Nov 1", message: "rematch tonight?? i have snacks and a new strategy" },
+	{ id: 2, author: "pixel.pal", date: "Oct 30", message: "love your new wallpaper, so pink" },
+	{ id: 3, author: "xX_devbuddy_Xx", date: "Oct 28", message: "found a bug in my own bot, send help" },
+];
+
+// placeholder until the backend stores match history
+const recentMatches: Match[] = [
+	{ id: 1, game: "Pong", opponent: "luna_xo", result: "Won 7-5", outcome: "won" },
+	{ id: 2, game: "Battleship", opponent: "pixel.pal", result: "Lost", outcome: "lost" },
+	{ id: 3, game: "Tic-Tac-Toe", opponent: "Oracle2K", result: "Won", outcome: "won" },
+	{ id: 4, game: "Minesweeper", opponent: "luna_xo", result: "Won", outcome: "won" },
+	{ id: 5, game: "Snake", opponent: null, result: "1420 pts", outcome: "solo" },
+];
+
+// placeholder until the backend stores game results
+const arcadeRecords: ArcadeRecord[] = [
+	{ game: "Tic-Tac-Toe", value: "12 wins" },
+	{ game: "Minesweeper best", value: "02:41" },
+	{ game: "Battleship", value: "7 wins" },
+	{ game: "Snake high score", value: "1420" },
+	{ game: "Pong", value: "5 wins" },
+];
+
 
 // a sunken box, shared by every placeholder section
 const box = "bg-surface-well p-2 [box-shadow:var(--bevel-sunken)]";
@@ -19,32 +54,30 @@ export default function ProfileWindow({ user }: ProfileWindowProps) {
 		<Window
 			variant="default"
 			title={t("profile.title", { username: user.username })}
-			onHelp={() => console.log("help")}
 			onMinimize={() => console.log("minimize")}
 			onMaximize={() => console.log("maximize")}
 			onClose={() => navigate("/")}
 		>
 			{/* placeholder heights (h-*) go once real content is in, so each box grows with it */}
-			<div className="flex flex-col gap-2 p-2 md:flex-row">
-				{/* left column: who the user is */}
-				<div className="flex flex-col gap-2 md:w-56 md:shrink-0">
+			<div className="flex flex-col gap-2 bg-[#3b0f7a] p-2 md:flex-row">
+				{/* left column*/}
+				<div className="flex flex-col gap-2 md:w-84 md:shrink-0 md:*:grow">
 					<ProfileCard displayName={user.profile.display_name} username={user.username} />
-					<div className={`h-16 ${box}`}>Action buttons</div>
+					<ActionButtons />
 					{/* extras, for later */}
 					<div className={`h-16 ${box}`}>Now playing</div>
-					<div className={`h-12 ${box}`}>Visitor counter</div>
+					<VisitorCounter count={342} />
 				</div>
 
-				{/* right column: takes the rest of the width */}
-				<div className="flex flex-1 flex-col gap-2">
-					<div className={`h-24 ${box}`}>About me</div>
+				{/* right column:*/}
+				<div className="flex flex-1 flex-col gap-2 md:*:grow">
+					<AboutMe text="hi! i build things at night and break them in the morning. looking for pen pals, bug hunters and anyone who still remembers the sound of dial-up. leave me a note in the scrapbook :)" />
 					<div className={`h-32 ${box}`}>Top 8 buddies</div>
-					{/* stacked on a phone, side by side (half each) from md: */}
 					<div className="flex flex-col gap-2 md:flex-row">
-						<div className={`h-32 md:flex-1 ${box}`}>Arcade record</div>
-						<div className={`h-32 md:flex-1 ${box}`}>Recent matches</div>
+						<div className="flex flex-col md:flex-1 *:grow"><ArcadeRecords records={arcadeRecords} /></div>
+						<div className="flex flex-col md:flex-1 *:grow"><RecentMatches matches={recentMatches} /></div>
 					</div>
-					<div className={`h-40 ${box}`}>Scrapbook</div>
+					<Scrapbook entries={scrapbookEntries} />
 				</div>
 			</div>
 		</Window>
