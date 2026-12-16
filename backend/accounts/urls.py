@@ -8,4 +8,5 @@ urlpatterns = [
     path("me/", views.MeView.as_view(), name="me"),
     path("refresh/", views.RefreshView.as_view(), name="refresh"),
     path("logout/", views.LogoutView.as_view(), name="logout"),
+    path("messages/", views.MessageListView.as_view(), name="user_messages"),
 ]

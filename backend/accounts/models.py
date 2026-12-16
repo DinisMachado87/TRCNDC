@@ -14,6 +14,24 @@ class Profile(models.Model):
         return f"{self.user.username}'s profile"
 
 
+class Message(models.Model):
+    sender = models.ForeignKey(
+        Profile,
+        on_delete=models.CASCADE,
+        related_name="sent_messages",
+    )
+    recipient = models.ForeignKey(
+        Profile,
+        on_delete=models.CASCADE,
+        related_name="received_messages",
+    )
+    content = models.TextField()
+    timestamp = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-timestamp"]
+
+
 class Settings(models.Model):
     user = models.OneToOneField(
         User,

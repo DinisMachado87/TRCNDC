@@ -1,7 +1,10 @@
 from django.conf import settings
+from django.contrib.auth.models import User
 from django.db import connection
+from django.db.models import Q
 from django.http import JsonResponse
 from rest_framework import generics
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -9,7 +12,8 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from .serializers import RegisterSerializer, UserSerializer
+from .serializers import RegisterSerializer, UserSerializer, MessageSerializer
+from .models import Message
 
 
 class RegisterView(generics.CreateAPIView):
@@ -104,3 +108,21 @@ def health(request):
     except Exception:
         return JsonResponse({"status": "db unavailable"}, status=503)
     return JsonResponse({"status": "ok"})
+
+
+class MessageListView(generics.ListAPIView):
+    permission_classes = [IsAuthenticated]
+    serializer_class = MessageSerializer
+
+    def get_queryset(self):
+        username = self.request.query_params.get("with")
+        if not username:
+            raise ValidationError({"with": "required, e.g. ?with=alice"})
+        try:
+            other = User.objects.get(username=username).profile
+        except User.DoesNotExist:
+            raise ValidationError({"with": f"no user named {username!r}"})
+
+        me = self.request.user.profile
+        return Message.objects.filter(Q(sender=me, recipient=other) | Q(sender=other, recipient=me)
+                                      )[:50]

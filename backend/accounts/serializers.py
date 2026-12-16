@@ -2,13 +2,20 @@ from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
-from .models import Profile, Settings
+from .models import Profile, Settings, Message
 
 
 class ProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = Profile
         fields = ["display_name"]
+
+
+class MessageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Message
+        fields = ["id", "sender", "recipient", "content", "timestamp"]
+
 
 
 class SettingsSerializer(serializers.ModelSerializer):
