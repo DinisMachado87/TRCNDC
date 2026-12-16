@@ -228,17 +228,14 @@ class MessageModelTests(TestCase):
 
     def test_timestamp_is_set_automatically_on_create(self):
         message = Message.objects.create(
-            sender=self.alice.profile, recipient=self.bob.profile, content="hi"
-        )
+            sender=self.alice.profile, recipient=self.bob.profile, content="hi")
         self.assertIsNotNone(message.timestamp)
 
     def test_related_names_split_sent_and_received(self):
         Message.objects.create(
-            sender=self.alice.profile, recipient=self.bob.profile, content="a to b"
-        )
+            sender=self.alice.profile, recipient=self.bob.profile, content="a to b")
         Message.objects.create(
-            sender=self.bob.profile, recipient=self.alice.profile, content="b to a"
-        )
+            sender=self.bob.profile, recipient=self.alice.profile, content="b to a")
         self.assertEqual(self.alice.profile.sent_messages.count(), 1)
         self.assertEqual(self.alice.profile.received_messages.count(), 1)
         self.assertEqual(self.bob.profile.sent_messages.count(), 1)
@@ -246,8 +243,7 @@ class MessageModelTests(TestCase):
 
     def test_deleting_a_profile_cascades_to_their_messages(self):
         Message.objects.create(
-            sender=self.alice.profile, recipient=self.bob.profile, content="hi"
-        )
+            sender=self.alice.profile, recipient=self.bob.profile, content="hi")
         self.alice.delete()
         self.assertEqual(Message.objects.count(), 0)
 
@@ -256,60 +252,71 @@ class MessageModelTests(TestCase):
 
 
 class MessageListTests(AuthTestCase):
-    """GET /api/auth/messages/ -- the view's contract. AuthTestCase gives us
-    self.user (bob) plus login(), so each test only builds messages and asserts."""
+    """GET /api/auth/messages/?with=<username> -- one conversation with the given
+    user, newest first, capped at 50. AuthTestCase gives us self.user (bob) plus
+    login(), so each test only builds messages and asserts."""
 
     def setUp(self):
         super().setUp()
-        self.alice = User.objects.create_user(
-            username="alice", email="alice@example.com", password="Sufficient!Pass1"
-        )
+        self.pierre = User.objects.create_user(
+            username="pierre", email="pierre@example.com", password="Sufficient!Pass1")
+        self.marie = User.objects.create_user(
+            username="marie", email="marie@example.com", password="Sufficient!Pass1")
         self.url = reverse("user_messages")
 
-    def get_as_bob(self):
-        """Log in through the real login endpoint and call the view with the
-        access token, exactly as the frontend's axios call would."""
+    def auth_headers(self):
+        """A real login, so JWTAuthentication is exercised on every call."""
         access = self.login().data["access"]
-        return self.client.get(self.url, HTTP_AUTHORIZATION=f"Bearer {access}")
+        return {"HTTP_AUTHORIZATION": f"Bearer {access}"}
+
+    def get_conversation(self, params):
+        return self.client.get(self.url, params, **self.auth_headers())
 
     def test_anonymous_is_rejected(self):
-        response = self.client.get(self.url)
+        response = self.client.get(self.url, {"with": "pierre"})
         self.assertEqual(response.status_code, 401)
 
-    def test_returns_only_messages_sent_or_received_by_the_caller(self):
-        Message.objects.create(
-            sender=self.user.profile, recipient=self.alice.profile, content="out"
-        )
-        Message.objects.create(
-            sender=self.alice.profile, recipient=self.user.profile, content="in"
-        )
-        Message.objects.create(
-            sender=self.alice.profile, recipient=self.alice.profile, content="not mine"
-        )
+    def test_missing_with_parameter_is_a_400_naming_the_parameter(self):
+        response = self.get_conversation({})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("with", response.data)
 
-        response = self.get_as_bob()
+    def test_unknown_username_is_a_400(self):
+        response = self.get_conversation({"with": "nobody"})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("with", response.data)
+
+    def test_returns_only_the_conversation_with_the_given_user(self):
+        Message.objects.create(
+            sender=self.user.profile, recipient=self.pierre.profile, content="bob to pierre")
+        Message.objects.create(
+            sender=self.pierre.profile, recipient=self.user.profile, content="pierre to bob")
+        # Neither of these is part of the bob-pierre conversation:
+        Message.objects.create(
+            sender=self.pierre.profile, recipient=self.pierre.profile, content="pierre to herself")
+        Message.objects.create(
+            sender=self.user.profile, recipient=self.marie.profile, content="bob to marie")
+
+        response = self.get_conversation({"with": "pierre"})
         self.assertEqual(response.status_code, 200)
-        self.assertEqual({m["content"] for m in response.data}, {"out", "in"})
+        self.assertEqual(
+            {m["content"] for m in response.data}, {"bob to pierre", "pierre to bob"})
 
     def test_response_shape_is_the_serializer_fields(self):
         Message.objects.create(
-            sender=self.user.profile, recipient=self.alice.profile, content="hi"
-        )
-        response = self.get_as_bob()
+            sender=self.user.profile, recipient=self.pierre.profile, content="hi")
+        response = self.get_conversation({"with": "pierre"})
         self.assertEqual(response.status_code, 200)
         for row in response.data:
             self.assertEqual(
-                set(row.keys()), {"id", "sender", "recipient", "content", "timestamp"}
-            )
+                set(row.keys()), {"id", "sender", "recipient", "content", "timestamp"})
 
     def test_newest_message_comes_first(self):
         Message.objects.create(
-            sender=self.user.profile, recipient=self.alice.profile, content="first"
-        )
+            sender=self.user.profile, recipient=self.pierre.profile, content="first")
         Message.objects.create(
-            sender=self.alice.profile, recipient=self.user.profile, content="second"
-        )
-        response = self.get_as_bob()
+            sender=self.pierre.profile, recipient=self.user.profile, content="second")
+        response = self.get_conversation({"with": "pierre"})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data[0]["content"], "second")
 
@@ -317,9 +324,11 @@ class MessageListTests(AuthTestCase):
         for i in range(60):
             Message.objects.create(
                 sender=self.user.profile,
-                recipient=self.alice.profile,
+                recipient=self.pierre.profile,
                 content=f"bulk {i}",
             )
-        response = self.get_as_bob()
+        Message.objects.create(
+            sender=self.user.profile, recipient=self.marie.profile, content="noise")
+        response = self.get_conversation({"with": "pierre"})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.data), 50)

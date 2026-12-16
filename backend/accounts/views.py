@@ -1,8 +1,10 @@
 from django.conf import settings
+from django.contrib.auth.models import User
 from django.db import connection
 from django.db.models import Q
 from django.http import JsonResponse
 from rest_framework import generics
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -113,6 +115,14 @@ class MessageListView(generics.ListAPIView):
     serializer_class = MessageSerializer
 
     def get_queryset(self):
-            profile = self.request.user.profile
-            messages = Message.objects.filter(Q(sender=profile) | Q(recipient=profile))
-            return messages[:50]
+        username = self.request.query_params.get("with")
+        if not username:
+            raise ValidationError({"with": "required, e.g. ?with=alice"})
+        try:
+            other = User.objects.get(username=username).profile
+        except User.DoesNotExist:
+            raise ValidationError({"with": f"no user named {username!r}"})
+
+        me = self.request.user.profile
+        return Message.objects.filter(Q(sender=me, recipient=other) | Q(sender=other, recipient=me)
+                                      )[:50]
