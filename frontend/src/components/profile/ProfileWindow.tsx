@@ -4,6 +4,7 @@ import Window from "../design-systems/Window";
 import ProfileCard from "./ProfileCard";
 import type { User } from "../../api/types";
 import ActionButtons from "./ActionButtons";
+import NowPlaying from "./NowPlaying";
 import VisitorCounter from "./VisitorCounter";
 import AboutMe from "./AboutMe";
 import MyTopBuddies from "./MyTopBuddies";
@@ -52,9 +53,6 @@ const topBuddies: Buddy[] = [
 	{ id: 8, username: "sk8r_kat" },
 ];
 
-// a sunken box, shared by every placeholder section
-const box = "bg-surface-well p-2 [box-shadow:var(--bevel-sunken)]";
-
 interface ProfileWindowProps {
 	user: User;
 }
@@ -74,16 +72,15 @@ export default function ProfileWindow({ user }: ProfileWindowProps) {
 			{/* placeholder heights (h-*) go once real content is in, so each box grows with it */}
 			<div className="flex flex-col gap-2 bg-[#3b0f7a] p-2 md:flex-row">
 				{/* left column*/}
-				<div className="flex flex-col gap-2 md:w-84 md:shrink-0 md:*:grow">
+				<div className="flex min-w-0 flex-col gap-2 md:flex-1 md:*:grow">
 					<ProfileCard displayName={user.profile.display_name} username={user.username} />
 					<ActionButtons />
-					{/* extras, for later */}
-					<div className={`h-16 ${box}`}>Now playing</div>
+					<NowPlaying />
 					<VisitorCounter count={342} />
 				</div>
 
 				{/* right column:*/}
-				<div className="flex flex-1 flex-col gap-2 md:*:grow">
+				<div className="flex min-w-0 flex-col gap-2 md:flex-2 md:*:grow">
 					<AboutMe text="hi! i build things at night and break them in the morning. looking for pen pals, bug hunters and anyone who still remembers the sound of dial-up. leave me a note in the scrapbook :)" />
 					<MyTopBuddies buddies={topBuddies} />
 					<div className="flex flex-col gap-2 md:flex-row">
