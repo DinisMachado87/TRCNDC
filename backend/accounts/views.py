@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import connection
+from django.db.models import Q
 from django.http import JsonResponse
 from rest_framework import generics
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -9,7 +10,8 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from .serializers import RegisterSerializer, UserSerializer
+from .serializers import RegisterSerializer, UserSerializer, MessageSerializer
+from .models import Message
 
 
 class RegisterView(generics.CreateAPIView):
@@ -104,3 +106,13 @@ def health(request):
     except Exception:
         return JsonResponse({"status": "db unavailable"}, status=503)
     return JsonResponse({"status": "ok"})
+
+
+class MessageListView(generics.ListAPIView):
+    permission_classes = [IsAuthenticated]
+    serializer_class = MessageSerializer
+
+    def get_queryset(self):
+            profile = self.request.user.profile
+            messages = Message.objects.filter(Q(sender=profile) | Q(recipient=profile))
+            return messages[:50]
