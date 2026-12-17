@@ -1,7 +1,11 @@
 {
 	"home": {
 		"greeting": "Hello",
-		"unlogged": "Not signed in"
+		"unlogged": "Not signed in",
+		"profile": "Profile",
+		"chat": "Chat",
+		"arcade": "Arcade",
+		"terms": "Terms and Conditions"
 	},
 	"auth": {
 		"login": "Log in",
