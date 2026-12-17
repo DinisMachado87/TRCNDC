@@ -16,7 +16,7 @@ export default function Window({ variant, title, children, onHelp, onMinimize, o
 	const hasButtons = onHelp || onMinimize || onMaximize || onClose
 
 	return (
-		<div className="bg-surface p-0.75 text-text shadow-[var(--bevel-window),var(--anaglyph-frame),var(--shadow-window)]">
+		<div className="bg-surface p-0.75 text-text shadow-[var(--bevel-window),var(--anaglyph-frame),var(--shadow-window)] max-md:fixed max-md:inset-0 max-md:p-0 max-md:shadow-none">
 			<TitleBar variant={variant}>
 				<span>{title}</span>
 				{hasButtons && <span className="flex gap-0.5">
