@@ -1,5 +1,5 @@
 
-import type { ButtonHTMLAttributes } from "react"
+import type { ComponentProps } from "react"
 
 const base =
 	"inline-flex items-center justify-center gap-1 " +
@@ -16,7 +16,7 @@ const variants = {
 } as const;
 
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonProps extends ComponentProps<"button"> {
 	variant?: keyof typeof variants;
 }
 

@@ -1,19 +1,22 @@
 
+import type { Ref } from "react";
 import Button from "./Button";
 import StartIcon from "./icons/start.svg?react";
 import { useTranslation } from 'react-i18next';
 
 type StartButtonProps = {
-	open: boolean
-	onToggle: () => void
-	menuId: string
+	open: boolean;
+	onToggle: () => void;
+	menuId: string;
+	ref: Ref<HTMLButtonElement>;
 }
 
-export default function StartButton({ open, onToggle, menuId }: StartButtonProps) {
+export default function StartButton({ open, onToggle, menuId, ref }: StartButtonProps) {
 	const { t } = useTranslation();
 
 	return (
 		<Button
+			ref={ref}
 			aria-pressed={open}
 			onClick={onToggle}
 			aria-haspopup="menu"
@@ -24,6 +27,5 @@ export default function StartButton({ open, onToggle, menuId }: StartButtonProps
 			<StartIcon aria-hidden="true" />
 			{t("home.start")}
 		</Button>
-		// here will come the menu component on conditional render
 	)
 }
