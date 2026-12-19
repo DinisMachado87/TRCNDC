@@ -2,6 +2,7 @@
 	"home": {
 		"greeting": "Hello",
 		"unlogged": "Not signed in",
+		"start": "Start",
 		"profile": "Profile",
 		"chat": "Chat",
 		"arcade": "Arcade",
