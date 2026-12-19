@@ -73,8 +73,7 @@ export default function Menu({ id, open, onClose, triggerRef, className = "", ch
 			className={`flex flex-col bg-surface w-40 max-w-50 text-ui text-md ${className}`}
 		>
 			{Children.toArray(children).map((child, i) => (
-				<li key={i} className="w-full grid">{child}</li>
-			))}
+				<li key={i} className="w-full grid hover:*:bg-menu-hover hover:*:text-text has-focus-visible:*:bg-menu-hover has-focus-visible:*:text-text">{child}</li>))}
 		</ul>
 	);
 }

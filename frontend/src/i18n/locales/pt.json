@@ -18,6 +18,10 @@
 		"email": "E-mail",
 		"error": "Nome de usuário ou senha inválidos"
 	},
+	"taskbar": {
+		"language": "Português",
+		"languageLabel": "idioma"
+	},
 	"window": {
 		"maximize": "maximizar",
 		"minimize": "minimizar",

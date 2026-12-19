@@ -3,7 +3,8 @@ import StartButton from "./StartButton";
 import Menu from "./Menu";
 import Button from "./Button";
 import { useTranslation } from 'react-i18next';
-
+import LanguageSwitcher from "./LanguageSwitcher";
+import ThemeToggle from "./ThemeToggle";
 
 
 export default function TaskBar({ handleLogout }: { handleLogout: () => void }) {
@@ -23,6 +24,9 @@ export default function TaskBar({ handleLogout }: { handleLogout: () => void }) 
 				<Button variant="default" onClick={() => console.log("test button clicked")}>test</Button>
 				<Button variant="primary" onClick={handleLogout}>{t('auth.logout')}</Button>
 			</Menu>
+			<LanguageSwitcher />
+			<ThemeToggle />
+
 		</div>
 	);
 }

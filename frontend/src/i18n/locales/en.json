@@ -18,6 +18,10 @@
 		"email": "Email",
 		"error": "Invalid username or password"
 	},
+	"taskbar": {
+		"language": "English",
+		"languageLabel": "language"
+	},
 	"window": {
 		"maximize": "maximize",
 		"minimize": "minimize",

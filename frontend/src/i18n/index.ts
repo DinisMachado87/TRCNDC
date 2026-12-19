@@ -10,14 +10,18 @@ i18n.on('languageChanged', (lng) => {
 	document.documentElement.lang = lng;
 });
 
+const resources = {
+	en: { translation: en },
+	pt: { translation: pt },
+	fr: { translation: fr },
+};
+
+export const LANGUAGES = Object.keys(resources);
+
 i18n
 	.use(initReactI18next) // passes i18n down to react-i18next
 	.init({
-		resources: {
-			en: { translation: en },
-			pt: { translation: pt },
-			fr: { translation: fr }
-		},
+		resources,
 		lng: localStorage.getItem('lang') ?? 'en',
 		fallbackLng: 'en',
 		interpolation: {

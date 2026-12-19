@@ -108,6 +108,8 @@
 
 	/* Error messages */
 	--text-error: #900030;
+	--menu-hover: #ffd6e8;
+
 }
 
 /* Replaces the values above when <html data-theme="dark"> */
@@ -126,6 +128,7 @@
 	--bevel-dark: #000000;
 	/* Error messages */
 	--text-error: #ff8fae;
+	--menu-hover: #6b2f66;
 }
 
 /* Accessibility switch: turns the 3D effect off */
@@ -146,7 +149,13 @@
 	--color-on-color: var(--text-on-color);
 	--color-link: var(--link);
 	--color-error: var(--text-error);
+	--color-menu-hover: var(--menu-hover);
 }
+
+/* to custumize native popup */
+@custom-variant picker (&::picker(select));
+/* show the languages as abreviations */
+@custom-variant selected (selectedcontent &);
 
 /* Desktop wallpaper, pure CSS. Use: <div className="desktop min-h-screen"> */
 @layer components {

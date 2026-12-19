@@ -18,6 +18,10 @@
 		"email": "E-mail",
 		"error": "Nom d'utilisateur ou mot de passe invalide"
 	},
+	"taskbar": {
+		"language": "Français",
+		"languageLabel": "langue"
+	},
 	"window": {
 		"maximize": "agrandir",
 		"minimize": "réduire",
