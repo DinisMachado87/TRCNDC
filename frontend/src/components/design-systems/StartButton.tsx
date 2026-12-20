@@ -22,7 +22,7 @@ export default function StartButton({ open, onToggle, menuId, ref }: StartButton
 			aria-haspopup="menu"
 			aria-expanded={open}
 			aria-controls={menuId}
-			className="h-12 md:h-7 px-1 gap-1 font-bold justify-between text-sm md:text-sm min-w-20 text-shadow-(--anaglyph-sm)"
+			className="h-12 md:h-7 gap-1 font-bold justify-between! text-sm md:text-sm min-w-20 text-shadow-(--anaglyph-sm)"
 		>
 			<StartIcon aria-hidden="true" />
 			{t("home.start")}
