@@ -26,7 +26,7 @@ interface ButtonProps extends ComponentProps<"button"> {
 	size?: keyof typeof sizes;
 }
 
-export default function Button({ variant = "default", size = "default", className, children, ...rest }: ButtonProps) {
+export default function Button({ variant = "default", size = "default", className = "", children, ...rest }: ButtonProps) {
 
 	return (
 		<button
