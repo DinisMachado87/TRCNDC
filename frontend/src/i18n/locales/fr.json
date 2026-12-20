@@ -21,7 +21,8 @@
 	"taskbar": {
 		"language": "Français",
 		"languageLabel": "langue",
-		"tray": "Zone de notification"
+		"tray": "Zone de notification",
+		"settings": "Paramètres"
 	},
 	"window": {
 		"maximize": "agrandir",

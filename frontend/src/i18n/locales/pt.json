@@ -21,7 +21,8 @@
 	"taskbar": {
 		"language": "Português",
 		"languageLabel": "idioma",
-		"tray": "Bandeja do sistema"
+		"tray": "Bandeja do sistema",
+		"settings": "Configurações"
 	},
 	"window": {
 		"maximize": "maximizar",

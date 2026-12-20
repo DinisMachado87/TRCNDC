@@ -21,7 +21,8 @@
 	"taskbar": {
 		"language": "English",
 		"languageLabel": "language",
-		"tray": "System tray"
+		"tray": "System tray",
+		"settings": "Settings"
 	},
 	"window": {
 		"maximize": "maximize",
