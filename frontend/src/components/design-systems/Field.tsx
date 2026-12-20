@@ -8,7 +8,7 @@ interface FieldProps {
 export default function Field({ value, onChange, label, type = "text" }: FieldProps) {
 	return (
 		<div className="m-1 flex flex-col gap-1 md:flex-row md:items-center ">
-			<label className="font-ui text-md md:w-32 md:shrink-0 after:content-[':'] [&:lang(fr)]:after:content-['\00a0:']">{label}</label>
+			<label className="font-ui text-xl md:text-md md:w-32 md:shrink-0 after:content-[':'] [&:lang(fr)]:after:content-['\00a0:']">{label}</label>
 			<input
 				value={value}
 				onChange={(e) => onChange(e.target.value)}
