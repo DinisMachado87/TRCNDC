@@ -20,7 +20,8 @@
 	},
 	"taskbar": {
 		"language": "Français",
-		"languageLabel": "langue"
+		"languageLabel": "langue",
+		"tray": "Zone de notification"
 	},
 	"window": {
 		"maximize": "agrandir",

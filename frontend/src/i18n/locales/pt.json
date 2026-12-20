@@ -20,7 +20,8 @@
 	},
 	"taskbar": {
 		"language": "Português",
-		"languageLabel": "idioma"
+		"languageLabel": "idioma",
+		"tray": "Bandeja do sistema"
 	},
 	"window": {
 		"maximize": "maximizar",
