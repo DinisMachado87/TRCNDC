@@ -14,3 +14,4 @@ nginx/certs/*
 !vault/certs/.gitkeep
 !nginx/certs/.gitkeep
 
+.claude/

@@ -2,5 +2,6 @@
 	"home": { "greeting": "Bonjour", "unlogged": "Non authentifié"},
 	"auth": { "login": "Se connecter", "logout": "Se déconnecter", "register": "S'inscrire", "username": "Nom d'utilisateur", "password": "Mot de passe", "2FA": "Code 2FA", "email": "E-mail", "error": "Nom d'utilisateur ou mot de passe invalide"},
 	"profile": { "title": "Profil de {{username}} - BuddyOS Explorer", "placeholder": "Le contenu du profil arrive bientôt."},
+	"player": { "play": "Lecture", "pause": "Pause", "previous": "Piste précédente", "next": "Piste suivante", "progress": "Progression de la piste"},
 	"window": { "maximize": "agrandir", "minimize": "réduire", "close": "fermer", "help": "aide"}
 }
