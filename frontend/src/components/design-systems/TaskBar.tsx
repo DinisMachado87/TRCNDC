@@ -23,7 +23,7 @@ export default function TaskBar({ handleLogout, timeZone }: { handleLogout: () =
 				onToggle={() => setStartOpen((o) => !o)}
 			/>
 			<Menu id={menuId} open={startOpen} onClose={() => setStartOpen(false)} triggerRef={startRef} className="absolute bottom-full left-0 z-50">
-				<Button variant="default" onClick={() => console.log("test button clicked")}>test</Button>
+				<Button variant="default" onClick={() => console.log("test button clicked")}>{t("taskbar.settings")}</Button>
 				<Button variant="primary" onClick={handleLogout}>{t('auth.logout')}</Button>
 			</Menu>
 			<Tray>
