@@ -13,6 +13,17 @@
 		"email": "Email",
 		"error": "Invalid username or password"
 	},
+	"profile": {
+		"title": "{{username}}'s profile - BuddyOS Explorer",
+		"placeholder": "Profile content coming soon."
+	},
+	"player": {
+		"play": "Play",
+		"pause": "Pause",
+		"previous": "Previous track",
+		"next": "Next track",
+		"progress": "Track progress"
+	},
 	"window": {
 		"maximize": "maximize",
 		"minimize": "minimize",
