@@ -8,6 +8,7 @@ import Wallpaper from "../components/design-systems/Wallpaper";
 import Window from "../components/design-systems/Window";
 import Button from "../components/design-systems/Button";
 import ErrorMessage from "../components/design-systems/ErrorMessage";
+import LanguageSwitcher from "../components/design-systems/LanguageSwitcher";
 
 export default function Login() {
 	const { login } = useAuth();
@@ -55,13 +56,16 @@ export default function Login() {
 							onChange={() => { }} />
 						{/* Conditional rendering moved to inside the component*/}
 						<ErrorMessage>{error}</ErrorMessage>
-						<div className="flex justify-end gap-1">
-							<Button
-								type="submit" variant="primary">{t("auth.login")}
-							</Button>
-							<Button
-								type="button" variant="default" onClick={() => navigate("/register")}>{t("auth.register")}
-							</Button>
+						<div className="flex justify-between gap-1">
+							<LanguageSwitcher />
+							<div className="flex gap-1">
+								<Button
+									type="submit" variant="primary">{t("auth.login")}
+								</Button>
+								<Button
+									type="button" variant="default" onClick={() => navigate("/register")}>{t("auth.register")}
+								</Button>
+							</div>
 						</div>
 					</form>
 				</Window>

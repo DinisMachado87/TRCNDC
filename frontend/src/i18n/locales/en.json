@@ -1,7 +1,12 @@
 {
 	"home": {
 		"greeting": "Hello",
-		"unlogged": "Not signed in"
+		"unlogged": "Not signed in",
+		"start": "Start",
+		"profile": "Profile",
+		"chat": "Chat",
+		"arcade": "Arcade",
+		"terms": "Terms and Conditions"
 	},
 	"auth": {
 		"login": "Log in",
@@ -12,6 +17,12 @@
 		"2FA": "2FA Code",
 		"email": "Email",
 		"error": "Invalid username or password"
+	},
+	"taskbar": {
+		"language": "English",
+		"languageLabel": "language",
+		"tray": "System tray",
+		"settings": "Settings"
 	},
 	"profile": {
 		"title": "{{username}}'s profile - BuddyOS Explorer",

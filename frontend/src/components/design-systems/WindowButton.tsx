@@ -6,7 +6,7 @@ import Help from "./icons/help.svg?react";
 
 const glyphs = { close: Close, minimize: Minimize, maximize: Maximize, help: Help };
 
-const base = "flex items-center justify-center shrink-0 w-4 h-3.5 p-0 rounded-none " +
+const base = "flex items-center justify-center shrink-0 w-8 h-7 md:w-4 md:h-3.5 p-0 rounded-none " +
 	"bg-surface text-text " +
 	"[box-shadow:var(--bevel-raised)] " +
 	"active:[box-shadow:var(--bevel-sunken)] " +
@@ -23,8 +23,8 @@ export default function WindowButton({ icon, onClick }: WindowButtonProps) {
 	const { t } = useTranslation();
 	const Glyph = glyphs[icon];
 	return (
-		<button aria-label={t(`window.${icon}`)} className={`bg-surface ${base}`} onClick={onClick}>
-			<Glyph width={8} height={7} aria-hidden="true" />
+		<button type="button" aria-label={t(`window.${icon}`)} className={`bg-surface ${base}`} onClick={onClick}>
+			<Glyph className="size-4 md:size-2" aria-hidden="true" />
 		</button>
 	);
 }

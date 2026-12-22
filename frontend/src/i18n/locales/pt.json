@@ -1,7 +1,44 @@
 {
-	"home": { "greeting": "Olá", "unlogged": "Não autenticado"},
-	"auth": { "login": "Entrar", "logout": "Sair", "register": "Cadastrar", "username": "Nome de usuário", "password": "Senha", "2FA": "Código 2FA", "email": "E-mail", "error": "Nome de usuário ou senha inválidos"},
-	"profile": { "title": "Perfil de {{username}} - BuddyOS Explorer", "placeholder": "O conteúdo do perfil chegará em breve."},
-	"player": { "play": "Reproduzir", "pause": "Pausar", "previous": "Faixa anterior", "next": "Próxima faixa", "progress": "Progresso da faixa"},
-	"window": { "maximize": "maximizar", "minimize": "minimizar", "close": "fechar", "help": "ajuda"}
+	"home": {
+		"greeting": "Olá",
+		"unlogged": "Não autenticado",
+		"start": "Iniciar",
+		"profile": "Perfil",
+		"chat": "Chat",
+		"arcade": "Fliperama",
+		"terms": "Termos e Condições"
+	},
+	"auth": {
+		"login": "Entrar",
+		"logout": "Sair",
+		"register": "Cadastrar",
+		"username": "Nome de usuário",
+		"password": "Senha",
+		"2FA": "Código 2FA",
+		"email": "E-mail",
+		"error": "Nome de usuário ou senha inválidos"
+	},
+	"taskbar": {
+		"language": "Português",
+		"languageLabel": "idioma",
+		"tray": "Bandeja do sistema",
+		"settings": "Configurações"
+	},
+	"profile": {
+		"title": "Perfil de {{username}} - BuddyOS Explorer",
+		"placeholder": "O conteúdo do perfil chegará em breve."
+	},
+	"player": {
+		"play": "Reproduzir",
+		"pause": "Pausar",
+		"previous": "Faixa anterior",
+		"next": "Próxima faixa",
+		"progress": "Progresso da faixa"
+	},
+	"window": {
+		"maximize": "maximizar",
+		"minimize": "minimizar",
+		"close": "fechar",
+		"help": "ajuda"
+	}
 }

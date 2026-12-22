@@ -4,12 +4,13 @@ import { useAuth } from "../context/AuthContext";
 import { useTranslation } from 'react-i18next';
 import Wallpaper from "../components/design-systems/Wallpaper";
 import TaskBar from "../components/design-systems/TaskBar";
+import DesktopIcon from "../components/design-systems/DesktopIcon";
 
 
 export default function Home() {
 	const { user, logout } = useAuth();
 	const navigate = useNavigate();
-	const { i18n, t } = useTranslation();
+	const { t } = useTranslation();
 
 	async function handleLogout() {
 		await logout();
@@ -25,29 +26,19 @@ export default function Home() {
 		);
 	}
 
+
 	return (
 		<Wallpaper>
-			<div className="mx-auto mt-20 flex max-w-sm flex-col gap-3">
-				<h1 className="text-xl">{t('home.greeting')} {user.username}</h1>
-				<p className="text-sm text-gray-600">
-					{user.email} · {user.settings.timezone}
-				</p>
-				<button onClick={handleLogout} className="rounded bg-blue-600 p-2 text-white">
-					{t('auth.logout')}
-				</button>
-				{/* this will be a component soon, just testing now */}
-				<select
-					aria-label="Language"
-					value={i18n.resolvedLanguage}
-					onChange={(e) => i18n.changeLanguage(e.target.value)}
-				>
-					<option value="en">EN</option>
-					<option value="pt">PT</option>
-					<option value="fr">FR</option>
-				</select>
+			<div className="mx-auto mt-20 flex justify-between gap-3">
+				<div className="px-5">
+					<DesktopIcon icon="profile" label={t("home.profile")} />
+					<DesktopIcon icon="chat" label={t("home.chat")} />
+					<DesktopIcon icon="arcade" label={t("home.arcade")} />
+					<DesktopIcon icon="terms" label={t("home.terms")} />
+				</div>
 			</div>
-			<TaskBar />
-		</Wallpaper>
+			<TaskBar handleLogout={handleLogout} timeZone={user.settings.timezone} />
+		</Wallpaper >
 	);
 }
 
