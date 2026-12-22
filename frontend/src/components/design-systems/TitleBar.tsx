@@ -15,10 +15,10 @@ const sizes = {
 interface TitleBarProps {
 	variant?: keyof typeof variants
 	children: ReactNode
-	size: keyof typeof sizes
+	size?: keyof typeof sizes
 }
 
-export default function TitleBar({ variant = "default", children, size }: TitleBarProps) {
+export default function TitleBar({ variant = "default", children, size = "app" }: TitleBarProps) {
 	return (
 		<div className={`flex h-5 items-center justify-between px-1 font-ui
 		text-sm font-bold text-shadow-(--anaglyph-md)
