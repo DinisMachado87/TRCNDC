@@ -7,7 +7,6 @@ import TaskBar from "../components/design-systems/TaskBar";
 import DesktopIcon from "../components/design-systems/DesktopIcon";
 
 
-
 export default function Home() {
 	const { user, logout } = useAuth();
 	const navigate = useNavigate();
@@ -26,6 +25,7 @@ export default function Home() {
 			</div>
 		);
 	}
+
 
 	return (
 		<Wallpaper>
