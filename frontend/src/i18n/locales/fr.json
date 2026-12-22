@@ -24,6 +24,17 @@
 		"tray": "Zone de notification",
 		"settings": "Paramètres"
 	},
+	"profile": {
+		"title": "Profil de {{username}} - BuddyOS Explorer",
+		"placeholder": "Le contenu du profil arrive bientôt."
+	},
+	"player": {
+		"play": "Lecture",
+		"pause": "Pause",
+		"previous": "Piste précédente",
+		"next": "Piste suivante",
+		"progress": "Progression de la piste"
+	},
 	"window": {
 		"maximize": "agrandir",
 		"minimize": "réduire",

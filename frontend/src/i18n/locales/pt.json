@@ -24,6 +24,17 @@
 		"tray": "Bandeja do sistema",
 		"settings": "Configurações"
 	},
+	"profile": {
+		"title": "Perfil de {{username}} - BuddyOS Explorer",
+		"placeholder": "O conteúdo do perfil chegará em breve."
+	},
+	"player": {
+		"play": "Reproduzir",
+		"pause": "Pausar",
+		"previous": "Faixa anterior",
+		"next": "Próxima faixa",
+		"progress": "Progresso da faixa"
+	},
 	"window": {
 		"maximize": "maximizar",
 		"minimize": "minimizar",
