@@ -5,10 +5,9 @@ import { useAuth } from "../context/AuthContext";
 import { useTranslation } from 'react-i18next';
 import Field from "../components/design-systems/Field";
 import Wallpaper from "../components/design-systems/Wallpaper";
-import Window from "../components/design-systems/Window";
 import Button from "../components/design-systems/Button";
-import ErrorMessage from "../components/design-systems/ErrorMessage";
 import LanguageSwitcher from "../components/design-systems/LanguageSwitcher";
+import WindowFrame from "../components/design-systems/WindowFrame";
 
 export default function Login() {
 	const { login } = useAuth();
@@ -38,24 +37,26 @@ export default function Login() {
 		<Wallpaper>
 			<div className="mx-auto mt-20 max-w-sm">
 				{/* TODO: implement window button functions */}
-				<Window variant="default" title={t("auth.login")} onHelp={() => console.log("send help")}>
-					<form onSubmit={handleSubmit} className="p-3 flex flex-col gap-2">
+				<WindowFrame size="compact" variant="default" title={t("auth.login")} onHelp={() => console.log("send help")}>
+					<form onSubmit={handleSubmit} className="p-3 flex flex-col">
 						<Field
 							label={t("auth.username")}
 							value={username}
-							onChange={setUsername} />
+							onChange={setUsername}
+						/>
 						<Field
 							label={t("auth.password")}
 							type="password"
 							value={password}
-							onChange={setPassword} />
+							onChange={setPassword}
+							error={error ?? undefined}
+						/>
 						<Field
 							label={t("auth.2FA")}
 							type="2FA"
 							value="placeholder"
-							onChange={() => { }} />
-						{/* Conditional rendering moved to inside the component*/}
-						<ErrorMessage>{error}</ErrorMessage>
+							onChange={() => { }}
+						/>
 						<div className="flex justify-between gap-1">
 							<LanguageSwitcher />
 							<div className="flex gap-1">
@@ -68,7 +69,7 @@ export default function Login() {
 							</div>
 						</div>
 					</form>
-				</Window>
+				</WindowFrame>
 			</div>
 		</Wallpaper>
 	);
