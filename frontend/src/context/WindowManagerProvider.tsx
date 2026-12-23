@@ -15,7 +15,12 @@ export default function WindowManagerProvider({ children }: { children: ReactNod
 
 	const open = useCallback((input: OpenInput) => {
 		const id = buildId(input);
-		setWindows(prev => prev.some(openWindow => openWindow.id === id) ? prev : [...prev, { ...input, id }])
+		setWindows(prev => {
+			const alreadyOpen = prev.some(openWindow => openWindow.id === id);
+			if (alreadyOpen) return prev;
+			const offset = prev.length * 30;
+			return [...prev, { ...input, id, x: 150 + offset, y: 40 + offset }];
+		})
 	}, [])
 
 	const value = useMemo(() => ({ windows, open, close }), [windows, open, close])

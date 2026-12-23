@@ -8,10 +8,13 @@ export type OpenWindow = {
 	id: string; // built by the manager, e.g. "chat:42"
 	app: AppName;
 	userId?: number; // whose profile or chat; not every app needs it
+	// position
+	x: number;
+	y: number;
 }
 
 // What open() receives: the same, without the id
-export type OpenInput = Omit<OpenWindow, "id">
+export type OpenInput = Omit<OpenWindow, "id" | "x" | "y">
 
 // What useWindows() gives you
 interface WindowContextValue {

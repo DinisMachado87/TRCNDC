@@ -6,6 +6,7 @@ import Wallpaper from "../components/design-systems/Wallpaper";
 import TaskBar from "../components/design-systems/TaskBar";
 import DesktopIcon from "../components/design-systems/DesktopIcon";
 import WindowManagerProvider from "../context/WindowManagerProvider";
+import WindowLayer from "../components/desktop/WindowLayer";
 
 export default function Home() {
 	const { user, logout } = useAuth();
@@ -30,7 +31,7 @@ export default function Home() {
 	return (
 		<Wallpaper>
 			<WindowManagerProvider>
-				<div className="mx-auto mt-20 flex justify-between gap-3">
+				<div className="mx-auto pt-20 flex justify-between gap-3">
 					<div className="px-5">
 						<DesktopIcon icon="profile" label={t("home.profile")} />
 						<DesktopIcon icon="chat" label={t("home.chat")} />
@@ -38,6 +39,7 @@ export default function Home() {
 						<DesktopIcon icon="terms" label={t("home.terms")} />
 					</div>
 				</div>
+				<WindowLayer />
 				<TaskBar handleLogout={handleLogout} timeZone={user.settings.timezone} />
 			</WindowManagerProvider>
 		</Wallpaper >
