@@ -24,6 +24,6 @@ export const WindowContext = createContext<WindowContextValue | null>(null)
 
 export function useWindows() {
 	const value = useContext(WindowContext);
-	if (value == null) throw new Error("useWindows must be used inside <WindowsManagerrovider>");
+	if (value == null) throw new Error("useWindows must be used inside <WindowManagerProvider>");
 	return value;
 }
