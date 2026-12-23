@@ -11,16 +11,18 @@ export type OpenWindow = {
 	// position
 	x: number;
 	y: number;
+	z: number;
 }
 
 // What open() receives: the same, without the id
-export type OpenInput = Omit<OpenWindow, "id" | "x" | "y">
+export type OpenInput = Omit<OpenWindow, "id" | "x" | "y" | "z">
 
 // What useWindows() gives you
 interface WindowContextValue {
 	windows: OpenWindow[];
 	open: (input: OpenInput) => void;
 	close: (id: string) => void;
+	focus: (id: string) => void;
 }
 
 export const WindowContext = createContext<WindowContextValue | null>(null)

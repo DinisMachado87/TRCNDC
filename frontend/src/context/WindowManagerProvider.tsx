@@ -6,6 +6,14 @@ function buildId(input: OpenInput): string {
 	return `${input.app}:${input.userId}`;
 }
 
+function topZ(windows: OpenWindow[]): number {
+	return Math.max(0, ...windows.map(w => w.z));
+}
+
+function bringToFront(windows: OpenWindow[], id: string): OpenWindow[] {
+	return windows.map(w => w.id === id ? { ...w, z: topZ(windows) + 1 } : w);
+}
+
 export default function WindowManagerProvider({ children }: { children: ReactNode }) {
 	const [windows, setWindows] = useState<OpenWindow[]>([]);
 
@@ -13,17 +21,21 @@ export default function WindowManagerProvider({ children }: { children: ReactNod
 		setWindows(prev => prev.filter(openWindow => openWindow.id !== id))
 	}, [])
 
+	const focus = useCallback((id: string) => {
+		setWindows(prev => bringToFront(prev, id))
+	}, [])
+
 	const open = useCallback((input: OpenInput) => {
 		const id = buildId(input);
 		setWindows(prev => {
 			const alreadyOpen = prev.some(openWindow => openWindow.id === id);
-			if (alreadyOpen) return prev;
+			if (alreadyOpen) return bringToFront(prev, id);
 			const offset = prev.length * 30;
-			return [...prev, { ...input, id, x: 150 + offset, y: 40 + offset }];
+			return [...prev, { ...input, id, x: 150 + offset, y: 40 + offset, z: topZ(prev) + 1 }];
 		})
 	}, [])
 
-	const value = useMemo(() => ({ windows, open, close }), [windows, open, close])
+	const value = useMemo(() => ({ windows, open, close, focus }), [windows, open, close, focus])
 
 	return (
 		<WindowContext.Provider value={value}>
