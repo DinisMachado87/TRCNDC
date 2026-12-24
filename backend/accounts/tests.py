@@ -332,3 +332,182 @@ class MessageListTests(AuthTestCase):
         response = self.get_conversation({"with": "pierre"})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.data), 50)
+
+
+class ProfileModelTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="bob", password="Sufficient!Pass1"
+        )
+        self.profile = self.user.profile
+
+    def test_user_creation_creates_profile_with_empty_fields(self):
+        self.assertEqual(self.profile.display_name, "")
+        self.assertEqual(self.profile.tag_line, "")
+        self.assertEqual(self.profile.mood, "")
+        self.assertEqual(self.profile.location, "")
+        self.assertEqual(self.profile.bio, "")
+
+    def test_profile_is_available_through_its_user(self):
+        self.assertEqual(self.profile.user, self.user)
+        self.assertEqual(self.user.profile, self.profile)
+
+    def test_string_representation_uses_the_username(self):
+        self.assertEqual(str(self.profile), "bob's profile")
+
+    def test_deleting_user_deletes_profile(self):
+        profile_id = self.profile.pk
+
+        self.user.delete()
+
+        self.assertFalse(Profile.objects.filter(pk=profile_id).exists())
+
+
+class ProfileViewTests(AuthTestCase):
+    def setUp(self):
+        super().setUp()
+        self.url = reverse("profile")
+
+    def auth_headers(self):
+        access = self.login().data["access"]
+        return {"HTTP_AUTHORIZATION": f"Bearer {access}"}
+
+    def test_authenticated_user_gets_their_profile_fields(self):
+        self.user.profile.display_name = "Bob"
+        self.user.profile.tag_line = "Player one"
+        self.user.profile.mood = "Happy"
+        self.user.profile.location = "Lisbon"
+        self.user.profile.bio = "Hello!"
+        self.user.profile.save()
+
+        other_user = User.objects.create_user(
+            username="pierre", password="Sufficient!Pass1"
+        )
+        other_user.profile.display_name = "Pierre"
+        other_user.profile.save()
+
+        response = self.client.get(
+            self.url,
+            HTTP_AUTHORIZATION=self.auth_headers()["HTTP_AUTHORIZATION"]
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            set(response.data),
+            {"display_name", "tag_line", "mood", "location", "bio"},
+        )
+        self.assertEqual(
+            response.data,
+            {
+                "display_name": "Bob",
+                "tag_line": "Player one",
+                "mood": "Happy",
+                "location": "Lisbon",
+                "bio": "Hello!",
+            },
+        )
+
+    def test_anonymous_user_is_rejected(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_authenticated_user_can_update_their_profile(self):
+        headers = self.auth_headers()
+        response = self.client.patch(
+            self.url,
+            {"display_name": "Bobby"},
+            format="json",
+            HTTP_AUTHORIZATION=headers["HTTP_AUTHORIZATION"],
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["display_name"], "Bobby")
+        self.user.profile.refresh_from_db()
+        self.assertEqual(self.user.profile.display_name, "Bobby")
+
+    def test_invalid_profile_update_is_rejected(self):
+        headers = self.auth_headers()
+        response = self.client.patch(
+            self.url,
+            {"display_name": "x" * 51},
+            format="json",
+            HTTP_AUTHORIZATION=headers["HTTP_AUTHORIZATION"],
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("display_name", response.data)
+        self.user.profile.refresh_from_db()
+        self.assertEqual(self.user.profile.display_name, "")
+
+
+
+class ProfileOtherViewTests(AuthTestCase):
+    def setUp(self):
+        super().setUp()
+        self.other_user = User.objects.create_user(
+            username="pierre", password="Sufficient!Pass1"
+        )
+        self.url = reverse(
+            "profile_other", kwargs={"username": self.other_user.username}
+        )
+
+    def auth_headers(self):
+        access = self.login().data["access"]
+        return {"HTTP_AUTHORIZATION": f"Bearer {access}"}
+
+    def test_authenticated_user_can_view_another_users_profile(self):
+        self.other_user.profile.display_name = "Pierre"
+        self.other_user.profile.tag_line = "Player two"
+        self.other_user.profile.mood = "Focused"
+        self.other_user.profile.location = "Paris"
+        self.other_user.profile.bio = "Hello there!"
+        self.other_user.profile.save()
+
+        response = self.client.get(
+            self.url,
+            HTTP_AUTHORIZATION=self.auth_headers()["HTTP_AUTHORIZATION"]
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            set(response.data),
+            {"id", "username", "last_login", "date_joined", "profile"},
+        )
+        self.assertEqual(response.data["username"], "pierre")
+        self.assertEqual(
+            response.data["profile"],
+            {
+                "display_name": "Pierre",
+                "tag_line": "Player two",
+                "mood": "Focused",
+                "location": "Paris",
+                "bio": "Hello there!",
+            },
+        )
+
+    def test_anonymous_user_is_rejected(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_unknown_username_returns_not_found(self):
+        url = reverse("profile_other", kwargs={"username": "nobody"})
+
+        response = self.client.get(
+            url,
+            HTTP_AUTHORIZATION=self.auth_headers()["HTTP_AUTHORIZATION"]
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_profile_cannot_be_updated_through_this_view(self):
+        headers = self.auth_headers()
+        response = self.client.patch(
+            self.url,
+            {"display_name": "Changed"},
+            format="json",
+            HTTP_AUTHORIZATION=headers["HTTP_AUTHORIZATION"],
+        )
+
+        self.assertEqual(response.status_code, 405)
