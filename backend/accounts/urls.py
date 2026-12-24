@@ -9,4 +9,6 @@ urlpatterns = [
     path("refresh/", views.RefreshView.as_view(), name="refresh"),
     path("logout/", views.LogoutView.as_view(), name="logout"),
     path("messages/", views.MessageListView.as_view(), name="user_messages"),
+    path("profile/", views.ProfileView.as_view(), name="profile"),
+    path("profile/<username>/", views.ProfileOtherView.as_view(), name="profile_other"),
 ]

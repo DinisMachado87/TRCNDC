@@ -8,13 +8,26 @@ from .models import Profile, Settings, Message
 class ProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = Profile
-        fields = ["display_name"]
+        fields = [
+            "display_name", 
+            "tag_line", 
+            "mood", 
+            "location", 
+            "bio",
+            # "avatar"
+            ]
 
 
 class MessageSerializer(serializers.ModelSerializer):
     class Meta:
         model = Message
-        fields = ["id", "sender", "recipient", "content", "timestamp"]
+        fields = [
+            "id", 
+            "sender", 
+            "recipient", 
+            "content", 
+            "timestamp"
+            ]
 
 
 
@@ -35,13 +48,29 @@ class UserSerializer(serializers.ModelSerializer):
             "id",
             "username",
             "email",
+            "last_login",
+            "date_joined",
             "profile",
             "settings",
             "two_factor_enabled",
-        ]
+            ]
 
     def get_two_factor_enabled(self, obj):
         return False
+
+
+class UserOtherSerializer(serializers.ModelSerializer):
+    profile = ProfileSerializer(read_only=True)
+
+    class Meta:
+        model = User
+        fields = [
+            "id",
+            "username",
+            "last_login",
+            "date_joined",
+            "profile",
+            ]
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -49,7 +78,11 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["username", "email", "password"]
+        fields = [
+            "username", 
+            "email", 
+            "password"
+            ]
         extra_kwargs = {
             "email": {"required": True}
         }  # Django's User allows blank; we don't

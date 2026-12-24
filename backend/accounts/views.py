@@ -3,6 +3,7 @@ from django.contrib.auth.models import User
 from django.db import connection
 from django.db.models import Q
 from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
 from rest_framework import generics
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -12,7 +13,7 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from .serializers import RegisterSerializer, UserSerializer, MessageSerializer
+from .serializers import RegisterSerializer, UserSerializer, MessageSerializer, ProfileSerializer, UserOtherSerializer
 from .models import Message
 
 
@@ -126,3 +127,19 @@ class MessageListView(generics.ListAPIView):
         me = self.request.user.profile
         return Message.objects.filter(Q(sender=me, recipient=other) | Q(sender=other, recipient=me)
                                       )[:50]
+
+class ProfileView(generics.RetrieveUpdateAPIView):
+    permission_classes = [IsAuthenticated]
+    serializer_class = ProfileSerializer
+
+    def get_object(self):
+        return self.request.user.profile
+
+
+class ProfileOtherView(generics.RetrieveAPIView):
+    permission_classes = [IsAuthenticated]
+    serializer_class = UserOtherSerializer
+
+    def get_object(self):
+        return get_object_or_404(User, username=self.kwargs["username"])
+
