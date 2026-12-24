@@ -35,7 +35,9 @@ export default function WindowManagerProvider({ children }: { children: ReactNod
 		})
 	}, [])
 
-	const value = useMemo(() => ({ windows, open, close, focus }), [windows, open, close, focus])
+	const activeId = windows.find(w => w.z === topZ(windows))?.id;
+
+	const value = useMemo(() => ({ windows, open, close, focus, activeId }), [windows, open, close, focus, activeId])
 
 	return (
 		<WindowContext.Provider value={value}>

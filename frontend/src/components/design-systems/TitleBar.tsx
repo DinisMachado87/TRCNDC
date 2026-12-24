@@ -16,13 +16,16 @@ interface TitleBarProps {
 	variant?: keyof typeof variants
 	children: ReactNode
 	size?: keyof typeof sizes
+	active?: boolean
 }
 
-export default function TitleBar({ variant = "default", children, size = "app" }: TitleBarProps) {
+const inactive = "bg-[image:var(--title-inactive)] text-on-color";
+
+export default function TitleBar({ variant = "default", children, size = "app", active = true }: TitleBarProps) {
 	return (
-		<div className={`flex h-5 items-center justify-between px-1 font-ui
-		text-sm font-bold text-shadow-(--anaglyph-md)
-		${sizes[size]} ${variants[variant]}`}>
+		<div className={`flex h-5 items-center justify-between px-1 font-ui text-sm font-bold
+		${active ? `${variants[variant]} text-shadow-(--anaglyph-md)` : inactive} ${sizes[size]}`}
+		>
 			{children}
 		</div>
 	)

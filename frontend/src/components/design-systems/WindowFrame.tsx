@@ -13,14 +13,15 @@ export interface WindowFrameProps {
 	size: ComponentProps<typeof TitleBar>["size"]
 	titleId?: string
 	className?: string
+	active?: boolean
 }
 
-export default function WindowFrame({ variant, title, children, onHelp, onMinimize, onMaximize, onClose, size, titleId, className = "" }: WindowFrameProps) {
+export default function WindowFrame({ variant, title, children, onHelp, onMinimize, onMaximize, onClose, size, titleId, active, className = "" }: WindowFrameProps) {
 	const hasButtons = onHelp || onMinimize || onMaximize || onClose
 
 	return (
 		<div className={`bg-surface p-0.75 text-text shadow-[var(--bevel-window),var(--anaglyph-frame),var(--shadow-window)] ${className}`}>
-			<TitleBar variant={variant} size={size}>
+			<TitleBar variant={variant} size={size} active={active}>
 				<span id={titleId}>{title}</span>
 				{hasButtons && <span className="flex gap-0.5">
 					{onHelp && <WindowButton icon="help" onClick={onHelp} />}

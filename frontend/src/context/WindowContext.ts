@@ -23,6 +23,7 @@ interface WindowContextValue {
 	open: (input: OpenInput) => void;
 	close: (id: string) => void;
 	focus: (id: string) => void;
+	activeId: string | undefined;
 }
 
 export const WindowContext = createContext<WindowContextValue | null>(null)
