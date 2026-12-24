@@ -7,6 +7,8 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeToggle from "./ThemeToggle";
 import Tray from "./Tray";
 import Clock from "./Clock";
+import { useWindows } from "../../context/WindowContext";
+import TaskBarButton from "./TaskBarButton";
 
 
 export default function TaskBar({ handleLogout, timeZone }: { handleLogout: () => void, timeZone?: string }) {
@@ -14,6 +16,8 @@ export default function TaskBar({ handleLogout, timeZone }: { handleLogout: () =
 	const [startOpen, setStartOpen] = useState(false);
 	const startRef = useRef<HTMLButtonElement>(null);
 	const { t } = useTranslation();
+	const { windows, minimize, focus, activeId } = useWindows();
+
 	return (
 		<div className="fixed inset-x-0 bottom-0 z-50 flex items-center gap-1 h-14 md:h-9 px-0.5 md:px-2 pt-0.5 bg-surface text-text shadow-[inset_0_1px_var(--bevel-mid-light),inset_0_2px_var(--bevel-light)]">
 			<StartButton
@@ -26,6 +30,9 @@ export default function TaskBar({ handleLogout, timeZone }: { handleLogout: () =
 				<Button variant="default" onClick={() => console.log("test button clicked")}>{t("taskbar.settings")}</Button>
 				<Button variant="primary" onClick={handleLogout}>{t('auth.logout')}</Button>
 			</Menu>
+			<div className="hidden md:flex min-w-0 gap-1">
+				{windows.map((w) => <TaskBarButton key={w.id} label={w.id} active={w.id === activeId} onClick={() => w.id === activeId ? minimize(w.id) : focus(w.id)} />)}
+			</div>
 			<Tray>
 				<div className="hidden md:flex gap-2">
 					<LanguageSwitcher />

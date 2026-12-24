@@ -11,7 +11,7 @@ function topZ(windows: OpenWindow[]): number {
 }
 
 function bringToFront(windows: OpenWindow[], id: string): OpenWindow[] {
-	return windows.map(w => w.id === id ? { ...w, z: topZ(windows) + 1 } : w);
+	return windows.map(w => w.id === id ? { ...w, z: topZ(windows) + 1, minimized: false } : w);
 }
 
 export default function WindowManagerProvider({ children }: { children: ReactNode }) {
@@ -25,19 +25,23 @@ export default function WindowManagerProvider({ children }: { children: ReactNod
 		setWindows(prev => bringToFront(prev, id))
 	}, [])
 
+	const minimize = useCallback((id: string) => {
+		setWindows(prev => prev.map(w => w.id === id ? { ...w, minimized: true } : w))
+	}, [])
+
 	const open = useCallback((input: OpenInput) => {
 		const id = buildId(input);
 		setWindows(prev => {
 			const alreadyOpen = prev.some(openWindow => openWindow.id === id);
 			if (alreadyOpen) return bringToFront(prev, id);
 			const offset = prev.length * 30;
-			return [...prev, { ...input, id, x: 150 + offset, y: 40 + offset, z: topZ(prev) + 1 }];
+			return [...prev, { ...input, id, x: 150 + offset, y: 40 + offset, z: topZ(prev) + 1, minimized: false },];
 		})
 	}, [])
 
-	const activeId = windows.find(w => w.z === topZ(windows))?.id;
-
-	const value = useMemo(() => ({ windows, open, close, focus, activeId }), [windows, open, close, focus, activeId])
+	const visible = windows.filter(w => !w.minimized);
+	const activeId = visible.find(w => w.z === topZ(visible))?.id;
+	const value = useMemo(() => ({ windows, open, close, focus, activeId, minimize }), [windows, open, close, focus, activeId, minimize])
 
 	return (
 		<WindowContext.Provider value={value}>
