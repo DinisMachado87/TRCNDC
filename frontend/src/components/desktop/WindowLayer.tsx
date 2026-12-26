@@ -1,4 +1,5 @@
 import { useWindows, type OpenWindow } from "../../context/WindowContext";
+import { clamp } from "../../context/windowHelpers";
 import Window from "../design-systems/Window";
 import AppContent from "./AppContent";
 import { useTranslation } from "react-i18next";
@@ -12,11 +13,6 @@ const BOTTOM_LIMIT = 56;
 const SIDE_MARGIN = 20;
 // how much of a window stays visible when the browser shrinks
 const MIN_VISIBLE = 100;
-
-// keeps a number inside a range: too low gives min, too high gives max
-function clamp(value: number, min: number, max: number): number {
-	return Math.min(Math.max(value, min), max);
-}
 
 export default function WindowLayer() {
 	const { windows, close, focus, minimize, activeId, move, toggleMaximize } = useWindows();

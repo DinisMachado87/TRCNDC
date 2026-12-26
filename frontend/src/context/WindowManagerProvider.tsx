@@ -1,18 +1,6 @@
 import { useState, useCallback, type ReactNode, useMemo } from "react";
 import { WindowContext, type OpenInput, type OpenWindow } from "./WindowContext";
-
-function buildId(input: OpenInput): string {
-	if (input.userId === undefined) return input.app;
-	return `${input.app}:${input.userId}`;
-}
-
-function topZ(windows: OpenWindow[]): number {
-	return Math.max(0, ...windows.map(w => w.z));
-}
-
-function bringToFront(windows: OpenWindow[], id: string): OpenWindow[] {
-	return windows.map(w => w.id === id ? { ...w, z: topZ(windows) + 1, minimized: false } : w);
-}
+import { bringToFront, buildId, topZ } from "./windowHelpers";
 
 export default function WindowManagerProvider({ children }: { children: ReactNode }) {
 	const [windows, setWindows] = useState<OpenWindow[]>([]);
