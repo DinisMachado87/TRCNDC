@@ -10,6 +10,7 @@ export default function LanguageSwitcher() {
 			title={t("taskbar.language", { lng: i18n.resolvedLanguage })}
 			value={i18n.resolvedLanguage}
 			onChange={(e) => i18n.changeLanguage(e.target.value)}
+			translate="no"
 			className="
 				[appearance:base-select] picker:[appearance:base-select]
 				h-11 md:h-5 w-14 md:w-12 bg-surface text-text rounded-none
