@@ -35,7 +35,7 @@ export default function Login() {
 
 	return (
 		<Wallpaper>
-			<div className="mx-auto mt-20 max-w-sm">
+			<div className="mx-auto mt-20 max-w-sm px-2">
 				{/* TODO: implement window button functions */}
 				<WindowFrame size="compact" variant="default" title={t("auth.login")}>
 					<form onSubmit={handleSubmit} className="p-3 flex flex-col">

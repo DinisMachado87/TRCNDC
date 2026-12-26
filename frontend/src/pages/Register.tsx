@@ -56,7 +56,7 @@ export default function Register() {
 
 	return (
 		<Wallpaper>
-			<div className="mx-auto mt-20 max-w-sm">
+			<div className="mx-auto mt-20 max-w-sm px-2">
 				<WindowFrame size="compact" variant="default" title={t("auth.register")}>
 
 					<form
