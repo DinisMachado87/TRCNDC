@@ -4,12 +4,14 @@ import AppContent from "./AppContent";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/AuthContext";
 import { apps } from "./apps.ts"
-import type { PointerEvent as ReactPointerEvent } from "react";
+import { type PointerEvent as ReactPointerEvent, useEffect } from "react";
 
 // taskbar (36px) + title bar (20px): the lowest a window can go and still be grabbed
 const BOTTOM_LIMIT = 56;
 // how much of the title bar always stays visible at the sides
 const SIDE_MARGIN = 20;
+// how much of a window stays visible when the browser shrinks
+const MIN_VISIBLE = 100;
 
 // keeps a number inside a range: too low gives min, too high gives max
 function clamp(value: number, min: number, max: number): number {
@@ -20,6 +22,21 @@ export default function WindowLayer() {
 	const { windows, close, focus, minimize, activeId, move, toggleMaximize } = useWindows();
 	const { t } = useTranslation();
 	const { user } = useAuth();
+
+	// when the browser shrinks, pull windows back so they can still be grabbed
+	useEffect(() => {
+		function handleResize() {
+			if (window.innerWidth < 768) return; // full screen on phones
+			windows.forEach(w => {
+				// compare the current position with the screen limits, pic smaller
+				const x = Math.min(w.x, window.innerWidth - MIN_VISIBLE);
+				const y = Math.min(w.y, window.innerHeight - BOTTOM_LIMIT);
+				move(w.id, x, y);
+			});
+		}
+		window.addEventListener("resize", handleResize);
+		return () => window.removeEventListener("resize", handleResize);
+	}, [windows, move]);
 
 	function startDrag(e: ReactPointerEvent, w: OpenWindow) {
 		if (w.maximized) return;
