@@ -37,7 +37,7 @@ export default function Login() {
 		<Wallpaper>
 			<div className="mx-auto mt-20 max-w-sm">
 				{/* TODO: implement window button functions */}
-				<WindowFrame size="compact" variant="default" title={t("auth.login")} onHelp={() => console.log("send help")}>
+				<WindowFrame size="compact" variant="default" title={t("auth.login")}>
 					<form onSubmit={handleSubmit} className="p-3 flex flex-col">
 						<Field
 							label={t("auth.username")}

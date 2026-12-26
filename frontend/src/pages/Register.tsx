@@ -57,7 +57,7 @@ export default function Register() {
 	return (
 		<Wallpaper>
 			<div className="mx-auto mt-20 max-w-sm">
-				<WindowFrame size="compact" variant="default" title={t("auth.register")} onHelp={() => console.log("send help")}>
+				<WindowFrame size="compact" variant="default" title={t("auth.register")}>
 
 					<form
 						onSubmit={handleSubmit}
