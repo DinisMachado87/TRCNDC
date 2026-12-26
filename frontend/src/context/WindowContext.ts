@@ -26,6 +26,7 @@ interface WindowContextValue {
 	focus: (id: string) => void;
 	activeId: string | undefined;
 	minimize: (id: string) => void;
+	move: (id: string, x: number, y: number) => void;
 }
 
 export const WindowContext = createContext<WindowContextValue | null>(null)
