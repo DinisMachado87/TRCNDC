@@ -57,25 +57,27 @@ interface ProfileWindowProps {
 export default function ProfileWindow({ user }: ProfileWindowProps) {
 
 	return (
-		<div className="flex flex-col gap-2 bg-[#3b0f7a] p-2 md:flex-row">
-			{/* left column*/}
-			<div className="flex min-w-0 flex-col gap-2 md:flex-1 md:*:grow">
-				<ProfileCard displayName={user.profile.display_name} username={user.username} />
-				<ActionButtons />
-				<NowPlaying />
-				<VisitorCounter count={342} />
-			</div>
-
-			{/* right column:*/}
-			<div className="flex min-w-0 flex-col gap-2 md:flex-2 md:*:grow">
-				<AboutMe text="hi! i build things at night and break them in the morning. looking for pen pals, bug hunters and anyone who still remembers the sound of dial-up. leave me a note in the scrapbook :)" />
-				<MyTopBuddies buddies={topBuddies} />
-				<div className="flex flex-col gap-2 md:flex-row">
-					<div className="flex flex-col md:flex-1 *:grow"><ArcadeRecords records={arcadeRecords} /></div>
-					<div className="flex flex-col md:flex-1 *:grow"><RecentMatches matches={recentMatches} /></div>
+		<div className="min-h-full bg-[#3b0f7a] p-2">
+			<div className="mx-auto flex flex-col max-w-6xl gap-2 md:flex-row">
+				{/* left column*/}
+				<div className="flex min-w-0 flex-col gap-2 md:flex-1 md:*:grow">
+					<ProfileCard displayName={user.profile.display_name} username={user.username} />
+					<ActionButtons />
+					<NowPlaying />
+					<VisitorCounter count={342} />
 				</div>
-				<Scrapbook entries={scrapbookEntries} />
+
+				{/* right column:*/}
+				<div className="flex min-w-0 flex-col gap-2 md:flex-2 md:*:grow">
+					<AboutMe text="hi! i build things at night and break them in the morning. looking for pen pals, bug hunters and anyone who still remembers the sound of dial-up. leave me a note in the scrapbook :)" />
+					<MyTopBuddies buddies={topBuddies} />
+					<div className="flex flex-col gap-2 md:flex-row">
+						<div className="flex flex-col md:flex-1 *:grow"><ArcadeRecords records={arcadeRecords} /></div>
+						<div className="flex flex-col md:flex-1 *:grow"><RecentMatches matches={recentMatches} /></div>
+					</div>
+					<Scrapbook entries={scrapbookEntries} />
+				</div>
 			</div>
-		</div>
+		</div >
 	);
 }

@@ -27,7 +27,7 @@ export default function WindowFrame({ variant, title, children, onHelp, onMinimi
 				{hasButtons && <span className="flex gap-0.5">
 					{onHelp && <WindowButton icon="help" onClick={onHelp} />}
 					{onMinimize && <WindowButton icon="minimize" onClick={onMinimize} />}
-					{onMaximize && <WindowButton icon="maximize" onClick={onMaximize} />}
+					{onMaximize && <span className="hidden md:flex"><WindowButton icon="maximize" onClick={onMaximize} /></span>}
 					{onClose && <WindowButton icon="close" onClick={onClose} />}
 				</span>}
 			</TitleBar>

@@ -13,10 +13,11 @@ export type OpenWindow = {
 	y: number;
 	z: number;
 	minimized: boolean;
+	maximized: boolean;
 }
 
 // What open() receives: the same, without the id
-export type OpenInput = Omit<OpenWindow, "id" | "x" | "y" | "z" | "minimized">
+export type OpenInput = Omit<OpenWindow, "id" | "x" | "y" | "z" | "minimized" | "maximized">
 
 // What useWindows() gives you
 interface WindowContextValue {
@@ -27,6 +28,7 @@ interface WindowContextValue {
 	activeId: string | undefined;
 	minimize: (id: string) => void;
 	move: (id: string, x: number, y: number) => void;
+	toggleMaximize: (id: string) => void;
 }
 
 export const WindowContext = createContext<WindowContextValue | null>(null)

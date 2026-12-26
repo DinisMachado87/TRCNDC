@@ -17,11 +17,12 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 export default function WindowLayer() {
-	const { windows, close, focus, minimize, activeId, move } = useWindows();
+	const { windows, close, focus, minimize, activeId, move, toggleMaximize } = useWindows();
 	const { t } = useTranslation();
 	const { user } = useAuth();
 
 	function startDrag(e: ReactPointerEvent, w: OpenWindow) {
+		if (w.maximized) return;
 		if (window.innerWidth < 768) return; // full screen on phones
 		if (e.button !== 0) return; // reject right click
 		if ((e.target as HTMLElement).closest("button")) return; // so that minimize and close buttons work
@@ -55,9 +56,9 @@ export default function WindowLayer() {
 			{windows.map(w => (
 				<div
 					key={w.id}
-					className={`absolute ${apps[w.app].width} md:max-w-[calc(100vw-170px)] `}
+					className={w.maximized ? "absolute md:w-screen" : `absolute ${apps[w.app].width} md:max-w-[calc(100vw-170px)]`}
 					hidden={w.minimized}
-					style={{ left: w.x, top: w.y, zIndex: w.z }}
+					style={w.maximized ? { left: 0, top: 0, zIndex: w.z } : { left: w.x, top: w.y, zIndex: w.z }}
 					onPointerDown={() => focus(w.id)}
 				>
 					<Window
@@ -67,8 +68,9 @@ export default function WindowLayer() {
 						active={w.id === activeId}
 						variant={apps[w.app].variant}
 						onTitlePointerDown={(e) => startDrag(e, w)}
+						onMaximize={() => toggleMaximize(w.id)}
 					>
-						<div className="overflow-auto max-h-[calc(100dvh-108px)] md:max-h-[calc(100dvh-120px)]">
+						<div className={`overflow-auto max-h-[calc(100dvh-108px)] ${w.maximized ? "md:h-[calc(100dvh-62px)] md:max-h-none" : "md:max-h-[calc(100dvh-120px)]"}`}>
 							<AppContent app={w.app} userId={w.userId} />
 						</div>
 					</Window>
