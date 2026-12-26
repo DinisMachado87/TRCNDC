@@ -1,7 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { useTranslation } from 'react-i18next';
 import Wallpaper from "../components/design-systems/Wallpaper";
 import TaskBar from "../components/design-systems/TaskBar";
 import WindowManagerProvider from "../context/WindowManagerProvider";
@@ -11,22 +9,13 @@ import DesktopIcons from "../components/desktop/DesktopIcons";
 export default function Home() {
 	const { user, logout } = useAuth();
 	const navigate = useNavigate();
-	const { t } = useTranslation();
 
 	async function handleLogout() {
 		await logout();
 		navigate("/login");
 	}
 
-	if (!user) {
-		return (
-			<div className="mx-auto mt-20 flex max-w-sm flex-col gap-3">
-				<h1 className="text-xl">{t('home.unlogged')}</h1>
-				<Link to="/login" className="text-blue-600">Log in</Link>
-			</div>
-		);
-	}
-
+	if (!user) return null;
 
 	return (
 		<Wallpaper>
