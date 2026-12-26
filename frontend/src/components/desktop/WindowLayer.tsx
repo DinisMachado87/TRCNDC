@@ -83,7 +83,7 @@ export default function WindowLayer() {
 						onTitlePointerDown={(e) => startDrag(e, w)}
 						onMaximize={() => toggleMaximize(w.id)}
 					>
-						<div className={`overflow-auto max-h-[calc(100dvh-108px)] ${w.maximized ? "md:h-[calc(100dvh-62px)] md:max-h-none" : "md:max-h-[calc(100dvh-120px)]"}`}>
+						<div className={`overflow-auto max-h-[calc(100dvh-52px)] ${w.maximized ? "md:h-[calc(100dvh-62px)] md:max-h-none" : "md:max-h-[calc(100dvh-120px)]"}`}>
 							<AppContent app={w.app} userId={w.userId} />
 						</div>
 					</Window>

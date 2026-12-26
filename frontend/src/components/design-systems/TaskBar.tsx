@@ -22,14 +22,25 @@ export default function TaskBar({ handleLogout, timeZone }: { handleLogout: () =
 	const { user } = useAuth();
 
 	return (
-		<div className="fixed inset-x-0 bottom-0 z-50 flex items-center gap-1 h-14 md:h-9 px-0.5 md:px-2 pt-0.5 bg-surface text-text shadow-[inset_0_1px_var(--bevel-mid-light),inset_0_2px_var(--bevel-light)]">
+		<div
+			className={`fixed inset-x-0 bottom-3 md:bottom-0 z-50 flex items-center gap-1
+						h-14 md:h-9 px-3 md:px-2 pt-0.5 md:bg-surface text-text
+						md:shadow-[inset_0_1px_var(--bevel-mid-light),inset_0_2px_var(--bevel-light)]
+						${activeId ? "max-md:hidden" : ""} max-md:justify-center`}
+		>
 			<StartButton
 				ref={startRef}
 				menuId={menuId}
 				open={startOpen}
 				onToggle={() => setStartOpen((o) => !o)}
 			/>
-			<Menu id={menuId} open={startOpen} onClose={() => setStartOpen(false)} triggerRef={startRef} className="absolute bottom-full left-0 z-50">
+			<Menu
+				id={menuId}
+				open={startOpen}
+				onClose={() => setStartOpen(false)}
+				triggerRef={startRef}
+				className="absolute bottom-full left-1/2 -translate-x-1/2 md:left-0 md:translate-x-0 z-50"
+			>
 				<Button variant="default" onClick={() => console.log("test button clicked")}>{t("taskbar.settings")}</Button>
 				<Button variant="primary" onClick={handleLogout}>{t('auth.logout')}</Button>
 			</Menu>
