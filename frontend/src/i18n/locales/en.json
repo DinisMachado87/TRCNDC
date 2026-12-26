@@ -16,7 +16,9 @@
 		"password": "Password",
 		"2FA": "2FA Code",
 		"email": "Email",
-		"error": "Invalid username or password"
+		"error": "Invalid username or password",
+		"registerError": "Could not create the account. Please try again.",
+		"required": "This field is required"
 	},
 	"taskbar": {
 		"language": "English",

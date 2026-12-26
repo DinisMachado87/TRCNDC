@@ -1,6 +1,3 @@
-import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
-import Window from "../design-systems/Window";
 import ProfileCard from "./ProfileCard";
 import type { User } from "../../api/types";
 import ActionButtons from "./ActionButtons";
@@ -58,19 +55,10 @@ interface ProfileWindowProps {
 }
 
 export default function ProfileWindow({ user }: ProfileWindowProps) {
-	const { t } = useTranslation();
-	const navigate = useNavigate();
 
 	return (
-		<Window
-			variant="default"
-			title={t("profile.title", { username: user.username })}
-			onMinimize={() => console.log("minimize")}
-			onMaximize={() => console.log("maximize")}
-			onClose={() => navigate("/")}
-		>
-			{/* placeholder heights (h-*) go once real content is in, so each box grows with it */}
-			<div className="flex flex-col gap-2 bg-[#3b0f7a] p-2 md:flex-row">
+		<div className="min-h-full bg-[#3b0f7a] p-2">
+			<div className="mx-auto flex flex-col max-w-6xl gap-2 md:flex-row">
 				{/* left column*/}
 				<div className="flex min-w-0 flex-col gap-2 md:flex-1 md:*:grow">
 					<ProfileCard displayName={user.profile.display_name} username={user.username} />
@@ -90,6 +78,6 @@ export default function ProfileWindow({ user }: ProfileWindowProps) {
 					<Scrapbook entries={scrapbookEntries} />
 				</div>
 			</div>
-		</Window>
+		</div >
 	);
 }

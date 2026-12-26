@@ -16,7 +16,9 @@
 		"password": "Mot de passe",
 		"2FA": "Code 2FA",
 		"email": "E-mail",
-		"error": "Nom d'utilisateur ou mot de passe invalide"
+		"error": "Nom d'utilisateur ou mot de passe invalide",
+		"registerError": "Impossible de créer le compte. Veuillez réessayer.",
+		"required": "Ce champ est obligatoire"
 	},
 	"taskbar": {
 		"language": "Français",

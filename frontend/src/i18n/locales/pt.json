@@ -16,7 +16,9 @@
 		"password": "Senha",
 		"2FA": "Código 2FA",
 		"email": "E-mail",
-		"error": "Nome de usuário ou senha inválidos"
+		"error": "Nome de usuário ou senha inválidos",
+		"registerError": "Não foi possível criar a conta. Tente novamente.",
+		"required": "Este campo é obrigatório"
 	},
 	"taskbar": {
 		"language": "Português",

@@ -94,6 +94,7 @@
 	--title-snaplog: linear-gradient(90deg, #00796f, #c2187a);
 	--title-blips: linear-gradient(90deg, #3b4bd8, #19d3c5);
 	--title-arcade: linear-gradient(90deg, #ffe14d, #ff4fa3);  /* use black text */
+	--title-inactive: linear-gradient(90deg, #5a5a5a, #767676);
 
 	/* Avatar backgrounds: one per user, picked from their id. Same in light and dark. */
 	--avatar-1: linear-gradient(135deg, var(--color-yellow), var(--color-pink));
