@@ -1,6 +1,3 @@
-import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
-import Window from "../design-systems/Window";
 import ProfileCard from "./ProfileCard";
 import type { User } from "../../api/types";
 import ActionButtons from "./ActionButtons";
@@ -58,38 +55,27 @@ interface ProfileWindowProps {
 }
 
 export default function ProfileWindow({ user }: ProfileWindowProps) {
-	const { t } = useTranslation();
-	const navigate = useNavigate();
 
 	return (
-		<Window
-			variant="default"
-			title={t("profile.title", { username: user.username })}
-			onMinimize={() => console.log("minimize")}
-			onMaximize={() => console.log("maximize")}
-			onClose={() => navigate("/")}
-		>
-			{/* placeholder heights (h-*) go once real content is in, so each box grows with it */}
-			<div className="flex flex-col gap-2 bg-[#3b0f7a] p-2 md:flex-row">
-				{/* left column*/}
-				<div className="flex min-w-0 flex-col gap-2 md:flex-1 md:*:grow">
-					<ProfileCard displayName={user.profile.display_name} username={user.username} />
-					<ActionButtons />
-					<NowPlaying />
-					<VisitorCounter count={342} />
-				</div>
-
-				{/* right column:*/}
-				<div className="flex min-w-0 flex-col gap-2 md:flex-2 md:*:grow">
-					<AboutMe text="hi! i build things at night and break them in the morning. looking for pen pals, bug hunters and anyone who still remembers the sound of dial-up. leave me a note in the scrapbook :)" />
-					<MyTopBuddies buddies={topBuddies} />
-					<div className="flex flex-col gap-2 md:flex-row">
-						<div className="flex flex-col md:flex-1 *:grow"><ArcadeRecords records={arcadeRecords} /></div>
-						<div className="flex flex-col md:flex-1 *:grow"><RecentMatches matches={recentMatches} /></div>
-					</div>
-					<Scrapbook entries={scrapbookEntries} />
-				</div>
+		<div className="flex flex-col gap-2 bg-[#3b0f7a] p-2 md:flex-row">
+			{/* left column*/}
+			<div className="flex min-w-0 flex-col gap-2 md:flex-1 md:*:grow">
+				<ProfileCard displayName={user.profile.display_name} username={user.username} />
+				<ActionButtons />
+				<NowPlaying />
+				<VisitorCounter count={342} />
 			</div>
-		</Window>
+
+			{/* right column:*/}
+			<div className="flex min-w-0 flex-col gap-2 md:flex-2 md:*:grow">
+				<AboutMe text="hi! i build things at night and break them in the morning. looking for pen pals, bug hunters and anyone who still remembers the sound of dial-up. leave me a note in the scrapbook :)" />
+				<MyTopBuddies buddies={topBuddies} />
+				<div className="flex flex-col gap-2 md:flex-row">
+					<div className="flex flex-col md:flex-1 *:grow"><ArcadeRecords records={arcadeRecords} /></div>
+					<div className="flex flex-col md:flex-1 *:grow"><RecentMatches matches={recentMatches} /></div>
+				</div>
+				<Scrapbook entries={scrapbookEntries} />
+			</div>
+		</div>
 	);
 }
